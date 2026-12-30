@@ -23,7 +23,7 @@ import {
 import { getCategoryIcon } from '@/lib/icons';
 import { formatMoney, roundMoney } from '@/lib/money';
 import { DotMatrixBarChart, type DotBarDatum } from '@/components/charts/DotMatrixBarChart';
-import { AmountDisplay, SegmentedPill } from '@/components/ui/Primitives';
+import { AmountDisplay, SegmentedPill, SwissSelect } from '@/components/ui/Primitives';
 import { getWorkspaceIcon } from '@/components/workspace/WorkspaceSheet';
 import type { Transaction } from '@/types/database';
 
@@ -690,18 +690,17 @@ export function ActivityPage({
                 className="min-h-[46px] w-full bg-transparent text-[15px] text-[#111111] outline-none placeholder:text-[#8E8E8A]"
               />
             </div>
-            <select
+            <SwissSelect
               value={selectedWalletId}
-              onChange={(e) => setSelectedWalletId(e.target.value)}
-              className="liquid-glass-card h-[46px] rounded-2xl px-3.5 py-0 text-[14px] font-semibold text-[#111111] outline-none sm:max-w-[195px]"
-            >
-              <option value="all">{t.activity.filterAllWallets}</option>
-              {wallets.map((w) => (
-                <option key={w.id} value={w.id}>
-                  {w.name}
-                </option>
-              ))}
-            </select>
+              onChange={setSelectedWalletId}
+              className="sm:w-[185px] sm:shrink-0"
+              menuAlign="right"
+              buttonClassName="liquid-glass-card h-[46px] rounded-2xl px-3.5 text-[14px] font-semibold text-[#111111]"
+              options={[
+                { value: 'all', label: t.activity.filterAllWallets },
+                ...wallets.map((w) => ({ value: w.id, label: w.name })),
+              ]}
+            />
           </div>
 
           {ledgerTransactions.length === 0 ? (

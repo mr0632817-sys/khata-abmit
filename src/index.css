@@ -219,6 +219,16 @@ input[type='number'] {
   appearance: textfield;
 }
 
+/* Guarantee single custom chevron on styled selects across all browsers */
+select.khata-select {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+}
+select.khata-select::-ms-expand {
+  display: none;
+}
+
 /* Custom sleek scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

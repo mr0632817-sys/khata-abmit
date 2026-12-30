@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { HelpCircle, X } from 'lucide-react';
+import { Check, ChevronDown, HelpCircle, X } from 'lucide-react';
 import { splitMoneyParts } from '@/lib/money';
 import { getCopy, type HelpKey } from '@/config/i18n';
 import type { Language } from '@/types/database';
@@ -238,6 +238,103 @@ export function InlineHint({ children }: { children: React.ReactNode }) {
   return (
     <div className="rounded-2xl border border-[#111111]/6 bg-[#EFEFE9]/85 px-3.5 py-2.5 text-[14px] leading-relaxed text-[#4E4E4A]">
       {children}
+    </div>
+  );
+}
+
+export function SwissSelect({
+  value,
+  onChange,
+  options,
+  className = '',
+  buttonClassName = '',
+  menuAlign = 'left',
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  options: Array<{ value: string; label: string }>;
+  className?: string;
+  buttonClassName?: string;
+  menuAlign?: 'left' | 'right';
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
+
+  const selected = options.find((o) => o.value === value) ?? options[0];
+
+  return (
+    <div ref={rootRef} className={`relative ${className}`}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className={`flex w-full items-center justify-between gap-2 text-left transition outline-none ${buttonClassName}`}
+      >
+        <span className="min-w-0 flex-1 truncate">{selected?.label ?? ''}</span>
+        <ChevronDown
+          className={`h-4 w-4 shrink-0 text-[#6C6C68] transition-transform duration-150 ${
+            open ? 'rotate-180 text-[#111111]' : ''
+          }`}
+        />
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            role="listbox"
+            initial={{ opacity: 0, y: -4, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -4, scale: 0.98 }}
+            transition={{ duration: 0.14 }}
+            className={`liquid-glass-card absolute z-50 mt-1.5 max-h-60 min-w-full overflow-y-auto rounded-2xl border border-[#111111]/10 bg-white/95 p-1.5 shadow-xl ${
+              menuAlign === 'right' ? 'right-0' : 'left-0'
+            }`}
+          >
+            {options.map((opt) => {
+              const active = opt.value === value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="option"
+                  aria-selected={active}
+                  onClick={() => {
+                    onChange(opt.value);
+                    setOpen(false);
+                  }}
+                  className={`flex min-h-[38px] w-full items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-left text-[13.5px] font-semibold transition ${
+                    active
+                      ? 'bg-[#111111] text-white'
+                      : 'text-[#2C2C2A] hover:bg-[#EFEFE9]'
+                  }`}
+                >
+                  <span className="min-w-0 flex-1 truncate">{opt.label}</span>
+                  {active && <Check className="h-3.5 w-3.5 shrink-0 text-[#FF4D1C]" />}
+                </button>
+              );
+            })}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

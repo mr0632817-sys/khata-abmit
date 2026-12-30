@@ -50,7 +50,7 @@ export function DotMatrixBarChart({
 
   return (
     <div className="liquid-glass-card relative rounded-[28px] px-4 pt-5 pb-4 sm:px-5">
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-1.5">
           <button
             type="button"
@@ -75,7 +75,7 @@ export function DotMatrixBarChart({
       </div>
 
       {/* Dot-Matrix Columns */}
-      <div className="relative mt-7 grid grid-cols-7 items-end gap-1.5 sm:gap-2.5">
+      <div className="relative mt-2 grid grid-cols-7 items-end gap-1.5 pt-10 sm:gap-2.5">
         {data.map((col, colIdx) => {
           const isSelected = colIdx === activeIdx;
           const filledRows =

@@ -119,7 +119,7 @@ export function WelcomeSetupPage() {
           onChange={handleRestoreFile}
         />
         {/* Top Bar: BrandWordmark + ABM IT badge left, Version + 1-tap Lang right */}
-        <div className="mb-5 flex items-center justify-between lg:mb-8">
+        <div className="mb-5 flex items-center justify-between lg:mb-5">
           <div className="flex items-center gap-2">
             <BrandWordmark lang={language} size="md" />
             <AbmItBadge />
@@ -344,7 +344,7 @@ export function WelcomeSetupPage() {
         {/* Desktop Editorial 2-Column Layout (>= lg): Hero Showcase Left + Direct Setup Right */}
         <div className="hidden lg:grid lg:grid-cols-12 lg:items-center lg:gap-10">
           <div className="lg:col-span-6">
-            <div className="liquid-glass-card dot-grid-light relative flex flex-col justify-between overflow-hidden rounded-[32px] p-7">
+            <div className="liquid-glass-card dot-grid-light relative flex flex-col justify-between overflow-hidden rounded-[32px] p-6">
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-bold tracking-[0.05em] text-[#111111] shadow-sm">
                   <span className="h-2 w-2 rounded-[2px] bg-[#FF4D1C]" />
@@ -353,7 +353,7 @@ export function WelcomeSetupPage() {
                 <span className="tabular-nums text-[13px] font-medium text-[#8E8E8A]">{clock}</span>
               </div>
 
-              <div className="my-8 flex items-center justify-center py-2">
+              <div className="my-5 flex items-center justify-center py-1">
                 <DotMatrixKPixelArtwork />
               </div>
 
@@ -373,7 +373,7 @@ export function WelcomeSetupPage() {
           </div>
 
           <div className="lg:col-span-6">
-            <div className="liquid-glass-card rounded-[32px] p-7">
+            <div className="liquid-glass-card rounded-[32px] p-6">
               <div className="flex items-center gap-3">
                 <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#111111] text-white">
                   <ShieldCheck className="h-5 w-5 text-[#FF4D1C]" />
@@ -487,7 +487,7 @@ export function WelcomeSetupPage() {
         </div>
 
         {/* Official ABM IT Footer + Contact */}
-        <div className="mt-6 text-center text-[11.5px] font-semibold text-[#8E8E8A]">
+        <div className="mt-4 text-center text-[11.5px] font-semibold text-[#8E8E8A]">
           <p>{APP_CONFIG.company.copyright}</p>
           <p className="mt-0.5 text-[11px] font-medium">
             <a href={`tel:${APP_CONFIG.company.phoneRaw}`} className="hover:text-[#111111]">

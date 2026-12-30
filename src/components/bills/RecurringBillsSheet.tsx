@@ -5,7 +5,7 @@ import { useApp } from '@/context/AppContext';
 import { getDhakaParts } from '@/lib/dates';
 import { getCategoryIcon } from '@/lib/icons';
 import { formatMoney, roundMoney, sumMoney } from '@/lib/money';
-import { BottomSheet, HelpHint, InlineHint } from '@/components/ui/Primitives';
+import { BottomSheet, HelpHint, InlineHint, SwissSelect } from '@/components/ui/Primitives';
 import type { RecurringBill } from '@/types/database';
 
 const BILL_PRESETS = [
@@ -276,28 +276,25 @@ export function RecurringBillsSheet({
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
-              <select
+              <SwissSelect
                 value={categoryId}
-                onChange={(e) => setCategoryId(e.target.value)}
-                className="h-[46px] w-full rounded-2xl border border-[#111111]/12 bg-white px-3 py-0 text-[14px] font-semibold text-[#111111] outline-none"
-              >
-                {expenseCategories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {language === 'bn' ? c.name_bn : c.name_en}
-                  </option>
-                ))}
-              </select>
-              <select
+                onChange={setCategoryId}
+                buttonClassName="h-[46px] rounded-2xl border border-[#111111]/12 bg-white px-3 text-[14px] font-semibold text-[#111111]"
+                options={expenseCategories.map((c) => ({
+                  value: c.id,
+                  label: language === 'bn' ? c.name_bn : c.name_en,
+                }))}
+              />
+              <SwissSelect
                 value={walletId}
-                onChange={(e) => setWalletId(e.target.value)}
-                className="h-[46px] w-full rounded-2xl border border-[#111111]/12 bg-white px-3 py-0 text-[14px] font-semibold text-[#111111] outline-none"
-              >
-                {activeWallets.map((w) => (
-                  <option key={w.id} value={w.id}>
-                    {w.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setWalletId}
+                menuAlign="right"
+                buttonClassName="h-[46px] rounded-2xl border border-[#111111]/12 bg-white px-3 text-[14px] font-semibold text-[#111111]"
+                options={activeWallets.map((w) => ({
+                  value: w.id,
+                  label: w.name,
+                }))}
+              />
             </div>
 
             <button
@@ -399,17 +396,16 @@ export function RecurringBillsSheet({
                             className="tabular-nums min-h-[40px] w-full bg-transparent px-1.5 text-[15px] font-extrabold outline-none"
                           />
                         </div>
-                        <select
+                        <SwissSelect
                           value={payWalletId}
-                          onChange={(e) => setPayWalletId(e.target.value)}
-                          className="h-[40px] rounded-xl bg-white px-2.5 py-0 text-[13px] font-semibold outline-none"
-                        >
-                          {activeWallets.map((w) => (
-                            <option key={w.id} value={w.id}>
-                              {w.name}
-                            </option>
-                          ))}
-                        </select>
+                          onChange={setPayWalletId}
+                          menuAlign="right"
+                          buttonClassName="h-[40px] rounded-xl bg-white px-2.5 text-[13px] font-semibold text-[#111111]"
+                          options={activeWallets.map((w) => ({
+                            value: w.id,
+                            label: w.name,
+                          }))}
+                        />
                       </div>
                       <div className="flex gap-2">
                         <button

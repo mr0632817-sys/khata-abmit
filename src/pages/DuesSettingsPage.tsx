@@ -37,6 +37,7 @@ import {
   HelpHint,
   InlineHint,
   SegmentedPill,
+  SwissSelect,
 } from '@/components/ui/Primitives';
 import type { Due, DueDirection, OfflineVaultState } from '@/types/database';
 
@@ -1156,17 +1157,15 @@ export function DuesSettingsPage({
               <label className="mb-1.5 block text-[14px] font-semibold text-[#111111]">
                 {t.dues.settleWallet}
               </label>
-              <select
+              <SwissSelect
                 value={settleWalletId}
-                onChange={(e) => setSettleWalletId(e.target.value)}
-                className="h-[50px] w-full rounded-2xl border border-[#111111]/12 bg-white px-4 py-0 text-[15px] font-semibold text-[#111111] outline-none"
-              >
-                {activeWallets.map((w) => (
-                  <option key={w.id} value={w.id}>
-                    {w.name} ({formatMoney(w.current_balance)})
-                  </option>
-                ))}
-              </select>
+                onChange={setSettleWalletId}
+                buttonClassName="h-[50px] rounded-2xl border border-[#111111]/12 bg-white px-4 text-[15px] font-semibold text-[#111111]"
+                options={activeWallets.map((w) => ({
+                  value: w.id,
+                  label: `${w.name} (${formatMoney(w.current_balance)})`,
+                }))}
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-3">

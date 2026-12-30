@@ -107,7 +107,7 @@ export function AppShell({
                     key={item.id}
                     type="button"
                     onClick={() => onTabChange(item.id)}
-                    className={`relative isolate flex min-h-[46px] w-full items-center gap-3.5 rounded-2xl px-4 text-[15px] font-semibold transition-colors ${
+                    className={`relative isolate flex min-h-[46px] w-full items-center gap-3 rounded-2xl px-3.5 text-[14.5px] font-semibold whitespace-nowrap transition-colors ${
                       active ? 'text-white' : 'text-[#4E4E4A] hover:bg-[#111111]/5 hover:text-[#111111]'
                     }`}
                   >
@@ -118,10 +118,10 @@ export function AppShell({
                         className="absolute inset-0 -z-10 rounded-2xl bg-[#111111] shadow-md"
                       />
                     )}
-                    <Icon className="h-5 w-5" />
-                    <span>{item.label}</span>
+                    <Icon className="h-[19px] w-[19px] shrink-0" />
+                    <span className="truncate">{item.label}</span>
                     {active && (
-                      <span className="ml-auto h-2 w-2 rounded-[2px] bg-[#FF4D1C]" />
+                      <span className="ml-auto h-2 w-2 shrink-0 rounded-[2px] bg-[#FF4D1C]" />
                     )}
                   </button>
                 );

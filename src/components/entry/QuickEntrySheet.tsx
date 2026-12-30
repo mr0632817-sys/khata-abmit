@@ -355,7 +355,7 @@ export function QuickEntrySheet({
       headerRight={<HelpHint helpKey={currentHelpKey} lang={language} />}
     >
       {!isEditing && (
-        <div className="mb-4 flex gap-1.5 overflow-x-auto pb-1">
+        <div className="mb-4 flex flex-wrap gap-1 sm:gap-1.5">
           {modeTabs.map((tab) => {
             const active = mode === tab.id;
             return (
@@ -366,7 +366,7 @@ export function QuickEntrySheet({
                   setMode(tab.id);
                   setErrorMsg(null);
                 }}
-                className={`min-h-[42px] shrink-0 rounded-full px-4 text-[14px] font-semibold transition active:scale-95 ${
+                className={`min-h-[40px] shrink-0 rounded-full px-3 text-[13px] font-semibold transition active:scale-95 sm:min-h-[42px] sm:px-4 sm:text-[14px] ${
                   active
                     ? tab.id === 'expense'
                       ? 'bg-[#FF4D1C] text-white shadow-sm'
