@@ -692,7 +692,7 @@ export function QuickEntrySheet({
                     </span>
                     <HelpHint helpKey="fee" lang={language} compact />
                   </div>
-                  <div className="w-[168px]">
+                  <div className="w-[188px]">
                     <SegmentedPill
                       layoutId="fee-mode-pill"
                       compact

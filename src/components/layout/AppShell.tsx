@@ -47,7 +47,7 @@ export function AppShell({
   return (
     <div className="min-h-dvh w-full bg-[#EFEFE9] text-[#111111] lg:flex">
       {/* Desktop / Wide Tablet Liquid Glass Navigation Rail */}
-      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-[260px] xl:w-[280px] lg:shrink-0 lg:flex-col lg:p-4 xl:p-5">
+      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-[256px] xl:w-[272px] lg:shrink-0 lg:flex-col lg:p-4 xl:p-5">
         <div className="liquid-glass-card flex h-full flex-col justify-between overflow-y-auto rounded-[30px] p-4 xl:p-5">
           <div>
             <div className="flex items-start justify-between px-1">
@@ -71,17 +71,17 @@ export function AppShell({
             <button
               type="button"
               onClick={onOpenWorkspaces}
-              className="mt-4 flex min-h-[48px] w-full items-center justify-between gap-2 rounded-2xl bg-[#EFEFE9]/95 px-3.5 py-2.5 text-left transition hover:bg-[#E5E5DD] active:scale-[0.98]"
+              className="mt-3.5 flex min-h-[54px] w-full items-center justify-between gap-2 rounded-2xl bg-[#EFEFE9]/95 px-3.5 py-2.5 text-left transition hover:bg-[#E5E5DD] active:scale-[0.98]"
             >
-              <div className="flex min-w-0 items-center gap-2.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#111111] text-[#FF4D1C]">
+              <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#111111] text-[#FF4D1C]">
                   <ActiveWsIcon className="h-4 w-4" />
                 </span>
-                <div className="min-w-0">
-                  <p className="truncate text-[14px] font-extrabold text-[#111111]">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[14.5px] font-extrabold leading-normal text-[#111111]">
                     {activeWorkspace.name}
                   </p>
-                  <p className="text-[11px] font-medium text-[#7C7C78]">
+                  <p className="text-[12px] font-medium leading-normal text-[#6C6C68]">
                     {workspaces.length} {language === 'bn' ? 'টি প্রোফাইল' : 'profile(s)'}
                   </p>
                 </div>
@@ -92,13 +92,13 @@ export function AppShell({
             <button
               type="button"
               onClick={() => onOpenQuickAdd('expense')}
-              className="liquid-glass-signal mt-4 flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl text-[15px] font-bold text-white transition hover:brightness-105 active:scale-[0.98]"
+              className="liquid-glass-signal mt-3.5 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl text-[15px] font-bold text-white transition hover:brightness-105 active:scale-[0.98]"
             >
               <Plus className="h-5 w-5 stroke-[2.6]" />
               {t.entry.titleExpense}
             </button>
 
-            <nav className="mt-5 space-y-1.5">
+            <nav className="mt-4 space-y-1">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const active = activeTab === item.id;
@@ -130,28 +130,29 @@ export function AppShell({
           </div>
 
           {/* Install CTA + User + Lock + ABM IT Footer */}
-          <div className="mt-4 space-y-2.5">
+          <div className="mt-3 space-y-2.5">
             {!isStandalone && (
               <button
                 type="button"
                 onClick={onTriggerInstall}
                 className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl border border-[#111111]/12 bg-white px-3 text-[13.5px] font-bold text-[#111111] shadow-xs transition hover:border-[#FF4D1C]/50 hover:bg-[#EFEFE9]/60 active:scale-[0.98]"
               >
-                <Download className="h-4 w-4 text-[#FF4D1C]" />
+                <Download className="h-4 w-4 shrink-0 text-[#FF4D1C]" />
                 <span>{t.settings.installBtn}</span>
               </button>
             )}
-            <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#EFEFE9]/90 p-3">
-              <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#EFEFE9]/90 px-3.5 py-3">
+              <div className="flex min-w-0 flex-1 items-center gap-2.5">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#111111] text-[14px] font-bold text-white">
                   {(userName || 'K').slice(0, 1).toUpperCase()}
                 </div>
-                <div className="min-w-0">
-                  <p className="truncate text-[14px] font-bold text-[#111111]">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[14.5px] font-extrabold leading-normal text-[#111111]">
                     {userName || 'User'}
                   </p>
-                  <p className="truncate text-[11px] font-medium text-[#7C7C78]">
-                    {language === 'bn' ? '১০০% অফলাইন' : '100% Offline'}
+                  <p className="tabular-nums inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] font-semibold leading-normal text-[#5E5E5A]">
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+                    {language === 'bn' ? '100% অফলাইন' : '100% Offline'}
                   </p>
                 </div>
               </div>
@@ -166,7 +167,7 @@ export function AppShell({
                 </button>
               )}
             </div>
-            <p className="px-1 text-center text-[11px] font-semibold text-[#8E8E8A]">
+            <p className="px-1 text-center text-[11px] font-semibold leading-normal text-[#7C7C78]">
               {APP_CONFIG.company.copyright}
             </p>
           </div>

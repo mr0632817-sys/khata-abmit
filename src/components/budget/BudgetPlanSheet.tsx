@@ -170,9 +170,11 @@ export function BudgetPlanSheet({
                   : 'bg-emerald-500/20 text-emerald-300'
               }`}
             >
-              {overallDiff < 0
-                ? `${t.settings.budgetOver} +${formatMoney(Math.abs(overallDiff), { showDecimals: 'never' })}`
-                : `${t.settings.budgetRemaining} ${formatMoney(overallDiff, { showDecimals: 'never' })}`}
+              {hideBalances
+                ? '৳•••'
+                : overallDiff < 0
+                  ? `${t.settings.budgetOver} +${formatMoney(Math.abs(overallDiff), { showDecimals: 'never' })}`
+                  : `${t.settings.budgetRemaining} ${formatMoney(overallDiff, { showDecimals: 'never' })}`}
             </span>
           </div>
           <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/15">
@@ -311,9 +313,11 @@ export function BudgetPlanSheet({
                               }`}
                             >
                               ·{' '}
-                              {isOver
-                                ? `${t.settings.budgetOver} +${formatMoney(Math.abs(diff), { showDecimals: 'never' })}`
-                                : `${t.settings.budgetRemaining} ${formatMoney(diff, { showDecimals: 'never' })}`}
+                              {hideBalances
+                                ? '৳••'
+                                : isOver
+                                  ? `${t.settings.budgetOver} +${formatMoney(Math.abs(diff), { showDecimals: 'never' })}`
+                                  : `${t.settings.budgetRemaining} ${formatMoney(diff, { showDecimals: 'never' })}`}
                             </span>
                           )}
                         </p>

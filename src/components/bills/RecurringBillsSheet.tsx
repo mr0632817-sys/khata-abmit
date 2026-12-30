@@ -279,7 +279,7 @@ export function RecurringBillsSheet({
               <select
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="min-h-[46px] w-full rounded-2xl border border-[#111111]/12 bg-white px-3 text-[14px] font-semibold text-[#111111] outline-none"
+                className="h-[46px] w-full rounded-2xl border border-[#111111]/12 bg-white px-3 py-0 text-[14px] font-semibold text-[#111111] outline-none"
               >
                 {expenseCategories.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -290,7 +290,7 @@ export function RecurringBillsSheet({
               <select
                 value={walletId}
                 onChange={(e) => setWalletId(e.target.value)}
-                className="min-h-[46px] w-full rounded-2xl border border-[#111111]/12 bg-white px-3 text-[14px] font-semibold text-[#111111] outline-none"
+                className="h-[46px] w-full rounded-2xl border border-[#111111]/12 bg-white px-3 py-0 text-[14px] font-semibold text-[#111111] outline-none"
               >
                 {activeWallets.map((w) => (
                   <option key={w.id} value={w.id}>
@@ -402,7 +402,7 @@ export function RecurringBillsSheet({
                         <select
                           value={payWalletId}
                           onChange={(e) => setPayWalletId(e.target.value)}
-                          className="min-h-[40px] rounded-xl bg-white px-2.5 text-[13px] font-semibold outline-none"
+                          className="h-[40px] rounded-xl bg-white px-2.5 py-0 text-[13px] font-semibold outline-none"
                         >
                           {activeWallets.map((w) => (
                             <option key={w.id} value={w.id}>

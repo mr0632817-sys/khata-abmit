@@ -384,7 +384,7 @@ export function ActivityPage({
             Excel
           </button>
         </div>
-        <div className="w-[186px]">
+        <div className="w-[210px]">
           <SegmentedPill
             layoutId="activity-range-pill"
             compact
@@ -693,7 +693,7 @@ export function ActivityPage({
             <select
               value={selectedWalletId}
               onChange={(e) => setSelectedWalletId(e.target.value)}
-              className="liquid-glass-card min-h-[46px] rounded-2xl px-3.5 text-[14px] font-semibold text-[#111111] outline-none"
+              className="liquid-glass-card h-[46px] rounded-2xl px-3.5 py-0 text-[14px] font-semibold text-[#111111] outline-none sm:max-w-[195px]"
             >
               <option value="all">{t.activity.filterAllWallets}</option>
               {wallets.map((w) => (

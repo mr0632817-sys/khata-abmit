@@ -456,7 +456,7 @@ export const COPY = {
   bn: {
     brandSubtitle: 'অফলাইন হিসাব · ABM IT',
     welcome: {
-      badge: '১০০% অফলাইন · মাল্টি-প্রোফাইল',
+      badge: '100% অফলাইন · মাল্টি-প্রোফাইল',
       cardCaption: 'ব্যক্তিগত, ব্যবসা ও অফিসের হিসাব — আলাদা আলাদা, দ্রুত এবং সম্পূর্ণ আপনার ফোনেই।',
       cardMeta: 'টাকা (৳) · কোনো লগইন নেই · ABM IT-এর ফ্রি অ্যাপ',
       headlineTop: 'সহজ হিসাব।',
@@ -790,7 +790,7 @@ export const COPY = {
       aboutEmail: 'ইমেইল',
       aboutCopy: 'নম্বর কপি',
       aboutCopiedToast: 'ABM IT-এর যোগাযোগের তথ্য কপি হয়েছে!',
-      offlineBadge: '১০০% ফোনের নিজস্ব মেমোরি (IndexedDB)',
+      offlineBadge: '100% ফোনের নিজস্ব মেমোরি (IndexedDB)',
     },
     help: {
       heroBalance: {

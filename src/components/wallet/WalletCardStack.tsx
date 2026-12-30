@@ -183,10 +183,14 @@ export function WalletCardStack({
                             </p>
                             <div className="flex items-center gap-3 text-[12px] font-semibold">
                               <span className="text-emerald-500">
-                                +{formatMoney(wallet.month_in, { showDecimals: 'never' })}
+                                {hideBalances
+                                  ? '+৳••'
+                                  : `+${formatMoney(wallet.month_in, { showDecimals: 'never' })}`}
                               </span>
                               <span className="text-[#FF4D1C]">
-                                -{formatMoney(wallet.month_out, { showDecimals: 'never' })}
+                                {hideBalances
+                                  ? '-৳••'
+                                  : `-${formatMoney(wallet.month_out, { showDecimals: 'never' })}`}
                               </span>
                             </div>
                           </div>
@@ -241,7 +245,7 @@ export function WalletCardStack({
                           <div>
                             <p className="text-[15px] font-bold text-[#111111]">{w.name}</p>
                             <p className="tabular-nums text-[13px] text-[#6C6C68]">
-                              {formatMoney(w.current_balance)}
+                              {hideBalances ? '৳••••' : formatMoney(w.current_balance)}
                             </p>
                           </div>
                           <button

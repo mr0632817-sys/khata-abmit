@@ -342,7 +342,7 @@ export function DuesSettingsPage({
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         {/* LEFT COLUMN: DUES TRACKER */}
-        <section className="space-y-4 xl:sticky xl:top-6 xl:col-span-6 xl:self-start">
+        <section className="space-y-4 xl:col-span-6 xl:self-start">
           <div className="flex items-center gap-2">
             <div className="flex-1">
               <SegmentedPill
@@ -438,7 +438,9 @@ export function DuesSettingsPage({
                           {hideBalances ? '৳•••' : formatMoney(remaining)}
                         </p>
                         <p className="tabular-nums text-[12px] text-[#8E8E8A]">
-                          {formatMoney(due.paid_amount)} / {formatMoney(due.total_amount)}
+                          {hideBalances
+                            ? '৳•• / ৳••'
+                            : `${formatMoney(due.paid_amount)} / ${formatMoney(due.total_amount)}`}
                         </p>
                       </div>
                     </div>
@@ -493,11 +495,11 @@ export function DuesSettingsPage({
                         {payments.map((pay) => (
                           <div
                             key={pay.id}
-                            className="flex items-center justify-between rounded-2xl bg-[#EFEFE9]/80 px-3.5 py-2.5 text-[13px]"
+                            className="flex items-center justify-between gap-2 rounded-2xl bg-[#EFEFE9]/80 px-3.5 py-2.5 text-[13px]"
                           >
-                            <div>
+                            <div className="min-w-0 flex-1">
                               <span className="tabular-nums font-bold text-[#111111]">
-                                {formatMoney(pay.amount)}
+                                {hideBalances ? '৳•••' : formatMoney(pay.amount)}
                               </span>{' '}
                               <span className="text-[#6C6C68]">
                                 {walletMap.get(pay.wallet_id)?.name
@@ -512,7 +514,7 @@ export function DuesSettingsPage({
                                 await undoDuePayment(pay.id);
                                 showToast(t.common.updatedToast);
                               }}
-                              className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[12px] font-semibold text-[#C73008] shadow-xs"
+                              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[12px] font-semibold text-[#C73008] shadow-xs"
                             >
                               <RotateCcw className="h-3 w-3" />
                               {t.dues.undoPayment}
@@ -1157,7 +1159,7 @@ export function DuesSettingsPage({
               <select
                 value={settleWalletId}
                 onChange={(e) => setSettleWalletId(e.target.value)}
-                className="min-h-[50px] w-full rounded-2xl border border-[#111111]/12 bg-white px-4 text-[15px] font-semibold text-[#111111] outline-none"
+                className="h-[50px] w-full rounded-2xl border border-[#111111]/12 bg-white px-4 py-0 text-[15px] font-semibold text-[#111111] outline-none"
               >
                 {activeWallets.map((w) => (
                   <option key={w.id} value={w.id}>
@@ -1230,7 +1232,7 @@ export function DuesSettingsPage({
                   <p className="tabular-nums text-[17px] font-extrabold text-[#111111]">
                     {pendingRestore.counts.workspaces}
                   </p>
-                  <p className="text-[10px] font-semibold text-[#7C7C78]">
+                  <p className="text-[11.5px] font-semibold leading-normal text-[#6C6C68]">
                     {language === 'bn' ? 'প্রোফাইল' : 'Profiles'}
                   </p>
                 </div>
@@ -1238,7 +1240,7 @@ export function DuesSettingsPage({
                   <p className="tabular-nums text-[17px] font-extrabold text-[#111111]">
                     {pendingRestore.counts.wallets}
                   </p>
-                  <p className="text-[10px] font-semibold text-[#7C7C78]">
+                  <p className="text-[11.5px] font-semibold leading-normal text-[#6C6C68]">
                     {language === 'bn' ? 'কার্ড' : 'Wallets'}
                   </p>
                 </div>
@@ -1246,7 +1248,7 @@ export function DuesSettingsPage({
                   <p className="tabular-nums text-[17px] font-extrabold text-[#111111]">
                     {pendingRestore.counts.transactions}
                   </p>
-                  <p className="text-[10px] font-semibold text-[#7C7C78]">
+                  <p className="text-[11.5px] font-semibold leading-normal text-[#6C6C68]">
                     {language === 'bn' ? 'হিসাব' : 'Entries'}
                   </p>
                 </div>
@@ -1254,7 +1256,7 @@ export function DuesSettingsPage({
                   <p className="tabular-nums text-[17px] font-extrabold text-[#111111]">
                     {pendingRestore.counts.dues}
                   </p>
-                  <p className="text-[10px] font-semibold text-[#7C7C78]">
+                  <p className="text-[11.5px] font-semibold leading-normal text-[#6C6C68]">
                     {language === 'bn' ? 'ধার' : 'Dues'}
                   </p>
                 </div>

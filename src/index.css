@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @theme {
+  --breakpoint-xl: 72.5rem;
   --color-canvas: #EFEFE9;
   --color-surface: #FFFFFF;
   --color-obsidian: #111111;
@@ -39,6 +40,22 @@
   html[lang="bn"] body {
     font-family: var(--font-bn);
     letter-spacing: 0;
+    line-height: 1.5;
+  }
+
+  /* Prevent overflow:hidden truncation from slicing Bengali ascenders & vowel marks (ি, ী, ু, ই, ট) */
+  html[lang="bn"] .truncate {
+    line-height: 1.55;
+    padding-block: 0.14em;
+  }
+
+  html[lang="bn"] .line-clamp-2 {
+    line-height: 1.5;
+    padding-block: 0.08em;
+  }
+
+  html[lang="bn"] h1 {
+    line-height: 1.2;
   }
 }
 

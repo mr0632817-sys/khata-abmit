@@ -153,33 +153,33 @@ export function HomePage({
 
   return (
     <div className="space-y-5">
-      {/* Top Header: Avatar + Greeting + User Name left, Lock + Search + বাংলা/EN right */}
-      <header className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#111111] text-[17px] font-extrabold text-white shadow-md">
+      {/* Top Header: Avatar + Greeting + User Name left, Install + Lock + Search + বাংলা/EN right */}
+      <header className="flex items-center justify-between gap-2.5">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#111111] text-[16px] font-extrabold text-white shadow-md sm:h-11 sm:w-11 sm:text-[17px]">
             {(userName || 'K').slice(0, 1).toUpperCase()}
           </div>
-          <div className="min-w-0">
-            <p className="truncate text-[13px] font-medium text-[#7C7C78]">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[11.5px] font-medium leading-normal text-[#7C7C78] sm:text-[13px]">
               {getGreeting(language)}
             </p>
-            <h1 className="truncate text-[18px] font-extrabold tracking-tight text-[#111111]">
+            <h1 className="truncate text-[17px] font-extrabold leading-normal tracking-tight text-[#111111] sm:text-[18px]">
               {userName || 'Khata▪'}
             </h1>
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {!isStandalone && (
             <button
               type="button"
               onClick={onTriggerInstall}
               aria-label={t.settings.installBtn}
               title={t.settings.installBtn}
-              className="liquid-glass-pill flex h-11 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold text-[#111111] transition active:scale-95 lg:hidden"
+              className="liquid-glass-pill flex h-10 items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-bold text-[#111111] transition active:scale-95 sm:h-11 sm:px-3 sm:text-[13px] lg:hidden"
             >
-              <Download className="h-4 w-4 text-[#FF4D1C]" />
-              <span className="hidden xs:inline sm:inline">
+              <Download className="h-3.5 w-3.5 shrink-0 text-[#FF4D1C] sm:h-4 sm:w-4" />
+              <span className="whitespace-nowrap">
                 {language === 'bn' ? 'ইনস্টল' : 'Install'}
               </span>
             </button>
@@ -190,23 +190,23 @@ export function HomePage({
               onClick={lockNow}
               aria-label={t.settings.pinLockNowBtn}
               title={t.settings.pinLockNowBtn}
-              className="liquid-glass-pill flex h-11 w-11 items-center justify-center rounded-full text-[#111111] transition active:scale-90"
+              className="liquid-glass-pill flex h-10 w-10 items-center justify-center rounded-full text-[#111111] transition active:scale-90 sm:h-11 sm:w-11"
             >
-              <Lock className="h-[17px] w-[17px]" />
+              <Lock className="h-[16px] w-[16px] sm:h-[17px] sm:w-[17px]" />
             </button>
           )}
           <button
             type="button"
             onClick={() => setSearchOpen((s) => !s)}
             aria-label="Search"
-            className="liquid-glass-pill flex h-11 w-11 items-center justify-center rounded-full text-[#111111] transition active:scale-90"
+            className="liquid-glass-pill flex h-10 w-10 items-center justify-center rounded-full text-[#111111] transition active:scale-90 sm:h-11 sm:w-11"
           >
-            <Search className="h-[18px] w-[18px]" />
+            <Search className="h-[17px] w-[17px] sm:h-[18px] sm:w-[18px]" />
           </button>
           <button
             type="button"
             onClick={() => void setLanguage(language === 'en' ? 'bn' : 'en')}
-            className="liquid-glass-pill flex h-11 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-bold text-[#111111] transition active:scale-95 lg:hidden"
+            className="liquid-glass-pill flex h-10 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold text-[#111111] transition active:scale-95 sm:h-11 sm:px-3.5 sm:text-[14px] lg:hidden"
           >
             <span className="h-2 w-2 rounded-[2px] bg-[#FF4D1C]" />
             {language === 'en' ? 'বাংলা' : 'EN'}
@@ -296,10 +296,10 @@ export function HomePage({
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <div className="space-y-5 xl:col-span-7">
           {/* Matte Obsidian Dot-Grid Hero Balance Card + Profile Switcher Pill */}
-          <div className="card-finish-obsidian relative overflow-hidden rounded-[32px] p-6 text-white">
+          <div className="card-finish-obsidian relative overflow-hidden rounded-[32px] p-5 text-white sm:p-6">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="text-[14px] font-medium text-white/65">
+              <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                <span className="whitespace-nowrap text-[13.5px] font-medium text-white/65 sm:text-[14px]">
                   {t.home.totalBalance}
                 </span>
                 <button
@@ -317,7 +317,7 @@ export function HomePage({
               <button
                 type="button"
                 onClick={onOpenWorkspaces}
-                className="flex min-h-[36px] max-w-[175px] items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 text-[13px] font-bold text-white backdrop-blur-md transition hover:bg-white/18 active:scale-95"
+                className="flex min-h-[36px] max-w-[148px] items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[12.5px] font-bold text-white backdrop-blur-md transition hover:bg-white/18 active:scale-95 sm:max-w-[210px] sm:px-3.5 sm:text-[13px]"
               >
                 <ActiveWsIcon className="h-3.5 w-3.5 shrink-0 text-[#FF4D1C]" />
                 <span className="truncate">{activeWorkspace.name}</span>
@@ -361,7 +361,7 @@ export function HomePage({
           </div>
 
           {/* 4 Quick Action Squircles */}
-          <div className="grid grid-cols-4 gap-3">
+          <div className="grid grid-cols-4 gap-2 sm:gap-3">
             {[
               { mode: 'income' as const, label: t.home.quickIncome, icon: Plus, primary: true },
               {
@@ -380,10 +380,10 @@ export function HomePage({
                     type="button"
                     whileTap={{ scale: 0.94 }}
                     onClick={() => onOpenQuickAdd(item.mode)}
-                    className="liquid-glass-card flex min-h-[96px] flex-col items-center justify-center gap-2.5 rounded-[24px] p-2.5 transition hover:-translate-y-0.5 hover:shadow-md"
+                    className="liquid-glass-card flex min-h-[92px] flex-col items-center justify-center gap-2 rounded-[22px] p-2 transition hover:-translate-y-0.5 hover:shadow-md sm:min-h-[96px] sm:gap-2.5 sm:rounded-[24px] sm:p-2.5"
                   >
                     <span
-                      className={`flex h-11 w-11 items-center justify-center rounded-full ${
+                      className={`flex h-10 w-10 items-center justify-center rounded-full sm:h-11 sm:w-11 ${
                         item.primary
                           ? 'liquid-glass-signal text-white'
                           : 'bg-[#EFEFE9] text-[#111111]'
@@ -391,7 +391,7 @@ export function HomePage({
                     >
                       <Icon className="h-5 w-5 stroke-[2.2]" />
                     </span>
-                    <span className="text-center text-[13px] font-semibold leading-tight text-[#111111] sm:text-[14px]">
+                    <span className="text-center text-[12px] font-semibold leading-snug text-[#111111] sm:text-[13.5px]">
                       {item.label}
                     </span>
                   </motion.button>
@@ -476,10 +476,10 @@ export function HomePage({
               <button
                 type="button"
                 onClick={() => onOpenDuesWithDirection('dibo')}
-                className="liquid-glass-dark flex flex-1 flex-col justify-between rounded-[26px] p-4 text-left text-white transition active:scale-[0.98]"
+                className="liquid-glass-dark flex flex-1 flex-col justify-between rounded-[26px] p-3.5 text-left text-white transition active:scale-[0.98] sm:p-4"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <span className="text-[13px] font-medium leading-snug text-white/75">
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  <span className="text-[12.5px] font-medium leading-snug text-white/75 sm:text-[13px]">
                     {t.home.diboTitle}
                   </span>
                   <span className="inline-flex h-6 shrink-0 items-center whitespace-nowrap rounded-full bg-[#FF4D1C] px-2.5 text-[11px] font-bold text-white">
