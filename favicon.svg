@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E1E20"/>
+      <stop offset="100%" stop-color="#0D0D0E"/>
+    </linearGradient>
+    <linearGradient id="sig" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF6336"/>
+      <stop offset="100%" stop-color="#E63E10"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="url(#bg)"/>
+  <rect x="2" y="2" width="124" height="124" rx="28" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
+  <!-- Crisp geometric K -->
+  <path d="M30 31h14v27l24-27h18L61 59l27 38H70L49 67l-5 5v25H30V31z" fill="#FFFFFF"/>
+  <!-- Solid Signal Orange squarish pixel dot -->
+  <rect x="87" y="75" width="20" height="20" rx="5" fill="url(#sig)"/>
+</svg>
