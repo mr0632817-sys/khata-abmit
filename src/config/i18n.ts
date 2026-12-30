@@ -48,7 +48,7 @@ export const COPY = {
       activity: 'Activity',
       add: 'Add',
       cards: 'Cards',
-      dues: 'Dues',
+      dues: 'Dues & Settings',
     },
     home: {
       totalBalance: 'Total balance',
