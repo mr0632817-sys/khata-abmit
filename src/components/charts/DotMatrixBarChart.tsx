@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { formatMoney } from '@/lib/money';
@@ -12,7 +12,7 @@ export interface DotBarDatum {
   amount: number;
 }
 
-export function DotMatrixBarChart({
+export const DotMatrixBarChart = React.memo(function DotMatrixBarChart({
   data,
   periodLabel,
   avgLabel,
@@ -154,4 +154,4 @@ export function DotMatrixBarChart({
       </div>
     </div>
   );
-}
+});

@@ -136,30 +136,54 @@ export function getGreeting(lang: Language, now = new Date()): string {
   return 'Good night';
 }
 
+const SHORT_DT_FMT_EN = new Intl.DateTimeFormat('en-GB', {
+  timeZone: APP_CONFIG.timezone,
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+});
+
+const SHORT_DT_FMT_BN = new Intl.DateTimeFormat('bn-BD', {
+  timeZone: APP_CONFIG.timezone,
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+});
+
+let cachedDayCheckAt = 0;
+let cachedTodayKey = '';
+let cachedYesterdayKey = '';
+
+function getCachedDayKeys(): { todayKey: string; yesterdayKey: string } {
+  const nowMs = Date.now();
+  if (nowMs - cachedDayCheckAt > 30000 || !cachedTodayKey) {
+    cachedTodayKey = getDhakaParts(new Date(nowMs)).dateKey;
+    cachedYesterdayKey = getDhakaParts(new Date(nowMs - 86400000)).dateKey;
+    cachedDayCheckAt = nowMs;
+  }
+  return { todayKey: cachedTodayKey, yesterdayKey: cachedYesterdayKey };
+}
+
 export function formatShortDateTime(iso: string, lang: Language): string {
   const d = new Date(iso);
-  const nowParts = getDhakaParts();
+  const { todayKey, yesterdayKey } = getCachedDayKeys();
   const targetParts = getDhakaParts(d);
   const hh = String(targetParts.hour).padStart(2, '0');
   const mm = String(targetParts.minute).padStart(2, '0');
 
-  if (targetParts.dateKey === nowParts.dateKey) {
+  if (targetParts.dateKey === todayKey) {
     return lang === 'bn' ? `আজ · ${hh}:${mm}` : `Today · ${hh}:${mm}`;
   }
 
-  const yesterdayParts = getDhakaParts(new Date(Date.now() - 86400000));
-  if (targetParts.dateKey === yesterdayParts.dateKey) {
+  if (targetParts.dateKey === yesterdayKey) {
     return lang === 'bn' ? `গতকাল · ${hh}:${mm}` : `Yesterday · ${hh}:${mm}`;
   }
 
-  return new Intl.DateTimeFormat(lang === 'bn' ? 'bn-BD' : 'en-GB', {
-    timeZone: APP_CONFIG.timezone,
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).format(d);
+  return (lang === 'bn' ? SHORT_DT_FMT_BN : SHORT_DT_FMT_EN).format(d);
 }
 
 export function toDhakaDateInputValue(date: Date = new Date()): string {

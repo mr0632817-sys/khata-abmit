@@ -83,7 +83,6 @@ interface AppContextValue {
   // UI & Privacy helpers
   hideBalances: boolean;
   toggleHideBalances: () => void;
-  toasts: ToastMessage[];
   showToast: (text: string, tone?: 'dark' | 'error') => void;
 
   // Optional 4-Digit PIN Lock
@@ -208,6 +207,7 @@ interface AppContextValue {
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
+const ToastContext = createContext<ToastMessage[]>([]);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [vaultLoading, setVaultLoading] = useState(true);
@@ -242,11 +242,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }, 3000);
   }, []);
 
-  // Load persisted IndexedDB vault once at boot
+  // Load persisted IndexedDB vault immediately at boot (don't block on storage persistence request)
   useEffect(() => {
     let active = true;
+    void requestPersistentStorage();
     void (async () => {
-      await requestPersistentStorage();
       const loaded = await loadVault();
       if (!active) return;
       if (loaded) {
@@ -1243,7 +1243,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       recurringBills,
       hideBalances,
       toggleHideBalances,
-      toasts,
       showToast,
       hasPinLock: Boolean(vault.settings.pin_hash),
       isLocked,
@@ -1301,7 +1300,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       recurringBills,
       hideBalances,
       toggleHideBalances,
-      toasts,
       showToast,
       isLocked,
       enableOrChangePin,
@@ -1338,11 +1336,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     ]
   );
 
-  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+  return (
+    <AppContext.Provider value={value}>
+      <ToastContext.Provider value={toasts}>{children}</ToastContext.Provider>
+    </AppContext.Provider>
+  );
 }
 
 export function useApp() {
   const ctx = useContext(AppContext);
   if (!ctx) throw new Error('useApp must be used inside AppProvider');
   return ctx;
+}
+
+export function useToasts() {
+  return useContext(ToastContext);
 }

@@ -6,7 +6,7 @@ import { splitMoneyParts } from '@/lib/money';
 import { getCopy, type HelpKey } from '@/config/i18n';
 import type { Language } from '@/types/database';
 
-export function AmountDisplay({
+export const AmountDisplay = React.memo(function AmountDisplay({
   value,
   hidden = false,
   className = '',
@@ -39,7 +39,7 @@ export function AmountDisplay({
       {showFrac && <span className={fractionClassName}>{parts.fraction}</span>}
     </span>
   );
-}
+});
 
 export function HelpHint({
   helpKey,
@@ -83,7 +83,7 @@ export function HelpHint({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[90] flex items-end justify-center bg-black/35 p-4 backdrop-blur-sm sm:items-center"
+            className="fixed inset-0 z-[90] flex items-end justify-center bg-black/38 p-4 sm:items-center"
             onClick={(e) => {
               e.stopPropagation();
               setOpen(false);
@@ -196,16 +196,17 @@ export function BottomSheet({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 backdrop-blur-[6px] sm:items-center sm:p-4"
+          transition={{ duration: 0.14 }}
+          className="fixed inset-0 z-[70] flex items-end justify-center bg-black/42 sm:items-center sm:p-4"
           onClick={onClose}
         >
           <motion.div
-            initial={{ y: '100%', opacity: 0.6 }}
+            initial={{ y: '100%', opacity: 0.85 }}
             animate={{ y: 0, opacity: 1 }}
-            exit={{ y: '100%', opacity: 0.4 }}
-            transition={{ type: 'spring', stiffness: 360, damping: 34, mass: 0.9 }}
+            exit={{ y: '100%', opacity: 0.6 }}
+            transition={{ type: 'spring', stiffness: 430, damping: 38, mass: 0.82 }}
             onClick={(e) => e.stopPropagation()}
-            className="liquid-glass-card flex max-h-[92dvh] w-full max-w-lg sm:max-w-xl flex-col overflow-hidden rounded-t-[32px] sm:rounded-[32px]"
+            className="flex max-h-[92dvh] w-full max-w-lg sm:max-w-xl flex-col overflow-hidden rounded-t-[32px] border border-white/90 bg-[#FAFAF8] shadow-[0_24px_60px_-14px_rgba(17,17,17,0.34)] will-change-transform sm:rounded-[32px]"
             style={{ paddingBottom: 'max(1rem, var(--safe-bottom))' }}
           >
             <div className="flex flex-col items-center pt-2.5 pb-1 sm:hidden">
@@ -400,7 +401,7 @@ export function SwissSelect({
                     e.stopPropagation();
                     setOpen(false);
                   }}
-                  className="fixed inset-0 z-[120] flex items-end justify-center bg-black/45 backdrop-blur-[4px]"
+                  className="fixed inset-0 z-[120] flex items-end justify-center bg-black/45"
                 >
                   <motion.div
                     ref={menuRef}

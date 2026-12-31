@@ -3,10 +3,39 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { BarChart3, ChevronDown, CreditCard, Download, Home, Lock, Plus, Users } from 'lucide-react';
 import { APP_CONFIG } from '@/config/app';
 import { getCopy } from '@/config/i18n';
-import { useApp } from '@/context/AppContext';
+import { useApp, useToasts } from '@/context/AppContext';
 import { AbmItBadge, BrandWordmark } from '@/components/ui/BrandMark';
 import { getWorkspaceIcon } from '@/components/workspace/WorkspaceSheet';
 import type { AppTab, QuickEntryMode } from '@/types/database';
+
+const ToastHost = React.memo(function ToastHost() {
+  const toasts = useToasts();
+  return (
+    <div
+      className="pointer-events-none fixed inset-x-0 top-4 z-[95] flex flex-col items-center gap-2 px-4"
+      style={{ paddingTop: 'var(--safe-top)' }}
+    >
+      <AnimatePresence>
+        {toasts.map((toast) => (
+          <motion.div
+            key={toast.id}
+            initial={{ opacity: 0, y: -18, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -12, scale: 0.94 }}
+            transition={{ type: 'spring', stiffness: 450, damping: 30 }}
+            className={`rounded-full px-5 py-2.5 text-[14px] font-semibold shadow-xl ${
+              toast.tone === 'error'
+                ? 'bg-[#FF4D1C] text-white'
+                : 'liquid-glass-dark text-white'
+            }`}
+          >
+            {toast.text}
+          </motion.div>
+        ))}
+      </AnimatePresence>
+    </div>
+  );
+});
 
 export function AppShell({
   activeTab,
@@ -32,7 +61,6 @@ export function AppShell({
     hasPinLock,
     lockNow,
     isStandalone,
-    toasts,
   } = useApp();
   const t = getCopy(language);
   const ActiveWsIcon = getWorkspaceIcon(activeWorkspace.kind);
@@ -277,30 +305,8 @@ export function AppShell({
         </nav>
       </div>
 
-      {/* Floating Liquid Glass Toast Host */}
-      <div
-        className="pointer-events-none fixed inset-x-0 top-4 z-[95] flex flex-col items-center gap-2 px-4"
-        style={{ paddingTop: 'var(--safe-top)' }}
-      >
-        <AnimatePresence>
-          {toasts.map((toast) => (
-            <motion.div
-              key={toast.id}
-              initial={{ opacity: 0, y: -18, scale: 0.94 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -12, scale: 0.94 }}
-              transition={{ type: 'spring', stiffness: 450, damping: 30 }}
-              className={`rounded-full px-5 py-2.5 text-[14px] font-semibold shadow-xl ${
-                toast.tone === 'error'
-                  ? 'bg-[#FF4D1C] text-white'
-                  : 'liquid-glass-dark text-white'
-              }`}
-            >
-              {toast.text}
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </div>
+      {/* Isolated Liquid Glass Toast Host (zero AppShell / page re-renders) */}
+      <ToastHost />
     </div>
   );
 }

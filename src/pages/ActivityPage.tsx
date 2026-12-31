@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import {
   ArrowDownRight,
   ArrowLeftRight,
@@ -56,6 +56,7 @@ export function ActivityPage({
   const [periodOffset, setPeriodOffset] = useState(0);
 
   const [searchQuery, setSearchQuery] = useState('');
+  const deferredSearchQuery = useDeferredValue(searchQuery);
   const [selectedWalletId, setSelectedWalletId] = useState<string>('all');
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>('all');
   const [visibleCount, setVisibleCount] = useState(80);
@@ -299,7 +300,7 @@ export function ActivityPage({
   }, [transactions, feeCategory, catMap, language]);
 
   const ledgerTransactions = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = deferredSearchQuery.trim().toLowerCase();
     return transactions.filter((tx) => {
       if (
         selectedWalletId !== 'all' &&
@@ -327,7 +328,7 @@ export function ActivityPage({
       }
       return true;
     });
-  }, [transactions, selectedWalletId, selectedCategoryId, searchQuery, catMap, walletMap, feeCategory]);
+  }, [transactions, selectedWalletId, selectedCategoryId, deferredSearchQuery, catMap, walletMap, feeCategory]);
 
   const hasFilters =
     Boolean(searchQuery.trim()) || selectedWalletId !== 'all' || selectedCategoryId !== 'all';
@@ -748,7 +749,7 @@ export function ActivityPage({
                 return (
                   <div
                     key={tx.id}
-                    className="liquid-glass-card flex items-center justify-between gap-3 rounded-[22px] px-4 py-3"
+                    className="liquid-glass-card tx-row-perf flex items-center justify-between gap-3 rounded-[22px] px-4 py-3"
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EFEFE9] text-[#111111]">

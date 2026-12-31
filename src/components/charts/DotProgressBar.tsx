@@ -1,4 +1,6 @@
-export function DotProgressBar({
+import React from 'react';
+
+export const DotProgressBar = React.memo(function DotProgressBar({
   ratio,
   dots = 16,
   dark = false,
@@ -35,4 +37,4 @@ export function DotProgressBar({
       })}
     </div>
   );
-}
+});

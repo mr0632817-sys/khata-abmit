@@ -1,6 +1,24 @@
+import React from 'react';
 import { motion } from 'framer-motion';
 
-export function WatchDialGauge({
+const TOTAL_TICKS = 60;
+const DIAL_TICKS = Array.from({ length: TOTAL_TICKS }, (_, i) => {
+  const angleDeg = i * (360 / TOTAL_TICKS) - 90;
+  const angleRad = (angleDeg * Math.PI) / 180;
+  const isMajor = i % 5 === 0;
+  const rOuter = 71;
+  const rInner = isMajor ? 58.5 : 63;
+  return {
+    i,
+    isMajor,
+    x1: Number((80 + rInner * Math.cos(angleRad)).toFixed(2)),
+    y1: Number((80 + rInner * Math.sin(angleRad)).toFixed(2)),
+    x2: Number((80 + rOuter * Math.cos(angleRad)).toFixed(2)),
+    y2: Number((80 + rOuter * Math.sin(angleRad)).toFixed(2)),
+  };
+});
+
+export const WatchDialGauge = React.memo(function WatchDialGauge({
   percent,
   label,
   usedSuffix,
@@ -11,24 +29,14 @@ export function WatchDialGauge({
 }) {
   const clamped = Math.max(0, Math.min(100, Math.round(percent)));
   const isWarning = percent >= 85;
-  const totalTicks = 60;
-  const activeTicks = Math.round((clamped / 100) * totalTicks);
+  const activeTicks = Math.round((clamped / 100) * TOTAL_TICKS);
   const handAngle = (clamped / 100) * 360;
 
   return (
     <div className="flex flex-col items-center justify-between">
       <div className="relative h-[142px] w-[142px] sm:h-[156px] sm:w-[156px]">
         <svg viewBox="0 0 160 160" className="h-full w-full">
-          {Array.from({ length: totalTicks }).map((_, i) => {
-            const angleDeg = i * (360 / totalTicks) - 90;
-            const angleRad = (angleDeg * Math.PI) / 180;
-            const isMajor = i % 5 === 0;
-            const rOuter = 71;
-            const rInner = isMajor ? 58.5 : 63;
-            const x1 = 80 + rInner * Math.cos(angleRad);
-            const y1 = 80 + rInner * Math.sin(angleRad);
-            const x2 = 80 + rOuter * Math.cos(angleRad);
-            const y2 = 80 + rOuter * Math.sin(angleRad);
+          {DIAL_TICKS.map(({ i, isMajor, x1, y1, x2, y2 }) => {
             const isFilled = i < activeTicks;
 
             return (
@@ -40,7 +48,7 @@ export function WatchDialGauge({
                 y2={y2}
                 stroke={
                   isFilled
-                    ? isWarning && i >= Math.floor(totalTicks * 0.78)
+                    ? isWarning && i >= Math.floor(TOTAL_TICKS * 0.78)
                       ? '#FF4D1C'
                       : '#111111'
                     : '#D4D4CD'
@@ -116,4 +124,4 @@ export function WatchDialGauge({
       </p>
     </div>
   );
-}
+});

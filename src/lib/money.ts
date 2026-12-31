@@ -1,5 +1,7 @@
 import { APP_CONFIG } from '@/config/app';
 
+const INT_FMT = new Intl.NumberFormat('en-US');
+
 /**
  * Exact integer-poisha money arithmetic to guarantee zero JS floating-point drift.
  */
@@ -53,7 +55,7 @@ export function splitMoneyParts(value: number | string | null | undefined): {
   const fracNum = absPoisha % 100;
 
   // Standard 3-digit grouping matches the reference screenshots cleanly & reads clearly with English digits
-  const whole = wholeNum.toLocaleString('en-US');
+  const whole = INT_FMT.format(wholeNum);
   const fraction = `.${String(fracNum).padStart(2, '0')}`;
 
   return {

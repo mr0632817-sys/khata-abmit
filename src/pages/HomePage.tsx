@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowLeftRight,
@@ -69,6 +69,7 @@ export function HomePage({
   const t = getCopy(language);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const deferredSearchQuery = useDeferredValue(searchQuery);
 
   const ActiveWsIcon = getWorkspaceIcon(activeWorkspace.kind);
   const activeWallets = useMemo(() => wallets.filter((w) => !w.is_archived), [wallets]);
@@ -123,7 +124,7 @@ export function HomePage({
   const walletMap = useMemo(() => new Map(wallets.map((w) => [w.id, w])), [wallets]);
 
   const recentTransactions = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = deferredSearchQuery.trim().toLowerCase();
     return transactions
       .filter((tx) => {
         if (!q) return true;
@@ -136,8 +137,8 @@ export function HomePage({
           (wal?.name || '').toLowerCase().includes(q)
         );
       })
-      .slice(0, searchQuery.trim() ? 12 : 5);
-  }, [transactions, searchQuery, catMap, walletMap]);
+      .slice(0, q ? 12 : 5);
+  }, [transactions, deferredSearchQuery, catMap, walletMap]);
 
   const netMonthFlow = roundMoney(monthIncome - monthSpending);
 

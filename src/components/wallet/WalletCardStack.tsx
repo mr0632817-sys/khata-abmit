@@ -23,9 +23,9 @@ import type { QuickEntryMode, Transaction, WalletWithBalance } from '@/types/dat
 
 const SPRING_DECK = {
   type: 'spring' as const,
-  stiffness: 360,
-  damping: 32,
-  mass: 0.9,
+  stiffness: 420,
+  damping: 34,
+  mass: 0.82,
 };
 
 export function WalletCardStack({
@@ -121,7 +121,7 @@ export function WalletCardStack({
                           marginTop: idx === 0 ? 0 : -114,
                           zIndex: idx + 1,
                         }}
-                        className={`card-finish-${wallet.card_style} relative flex h-[192px] w-full flex-col justify-between overflow-hidden rounded-[28px] p-5 text-left transition-shadow hover:shadow-2xl ${
+                        className={`card-finish-${wallet.card_style} relative flex h-[192px] w-full flex-col justify-between overflow-hidden rounded-[28px] p-5 text-left will-change-transform ${
                           isLight ? 'text-[#111111]' : 'text-white'
                         } ${isLast ? '' : 'cursor-pointer'}`}
                       >
