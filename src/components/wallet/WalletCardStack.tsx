@@ -4,6 +4,7 @@ import {
   Archive,
   ArchiveRestore,
   ArrowDownLeft,
+  ArrowLeft,
   ArrowLeftRight,
   ArrowUpRight,
   Edit3,
@@ -57,6 +58,18 @@ export function WalletCardStack({
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showArchived, setShowArchived] = useState(false);
+  const [visibleTxCount, setVisibleTxCount] = useState(30);
+
+  const handleSelectWallet = (walletId: string) => {
+    setSelectedId(walletId);
+    setVisibleTxCount(30);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleCloseWallet = () => {
+    setSelectedId(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const activeWallets = useMemo(() => wallets.filter((w) => !w.is_archived), [wallets]);
   const archivedWallets = useMemo(() => wallets.filter((w) => w.is_archived), [wallets]);
@@ -74,14 +87,17 @@ export function WalletCardStack({
   const catMap = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
   const walletMap = useMemo(() => new Map(allWallets.map((w) => [w.id, w])), [allWallets]);
 
-  const selectedTransactions = useMemo(() => {
+  const allSelectedTransactions = useMemo(() => {
     if (!selectedWallet) return [];
-    return transactions
-      .filter(
-        (tx) => tx.wallet_id === selectedWallet.id || tx.counterparty_wallet_id === selectedWallet.id
-      )
-      .slice(0, 30);
+    return transactions.filter(
+      (tx) => tx.wallet_id === selectedWallet.id || tx.counterparty_wallet_id === selectedWallet.id
+    );
   }, [transactions, selectedWallet]);
+
+  const selectedTransactions = useMemo(
+    () => allSelectedTransactions.slice(0, visibleTxCount),
+    [allSelectedTransactions, visibleTxCount]
+  );
 
   const handleArchiveToggle = async (wallet: WalletWithBalance) => {
     await updateWallet(wallet.id, { is_archived: !wallet.is_archived });
@@ -116,7 +132,7 @@ export function WalletCardStack({
                         transition={reduceMotion ? { duration: 0.01 } : SPRING_DECK}
                         whileTap={{ scale: 0.985 }}
                         type="button"
-                        onClick={() => setSelectedId(wallet.id)}
+                        onClick={() => handleSelectWallet(wallet.id)}
                         style={{
                           marginTop: idx === 0 ? 0 : -114,
                           zIndex: idx + 1,
@@ -266,16 +282,22 @@ export function WalletCardStack({
           ) : (
             <motion.div
               key="deck-expanded"
-              drag="y"
-              dragConstraints={{ top: 0, bottom: 0 }}
-              dragElastic={{ top: 0, bottom: 0.28 }}
-              onDragEnd={(_, info) => {
-                if (info.offset.y > 95 || info.velocity.y > 420) {
-                  setSelectedId(null);
-                }
-              }}
+              initial={{ opacity: 0.96 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.14 }}
               className="space-y-4"
             >
+              <div className="flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={handleCloseWallet}
+                  className="liquid-glass-pill inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 text-[13.5px] font-bold text-[#111111] transition active:scale-95"
+                >
+                  <ArrowLeft className="h-4 w-4 text-[#FF4D1C]" />
+                  <span>{language === 'bn' ? 'সব কার্ডে ফিরুন' : 'All cards'}</span>
+                </button>
+              </div>
+
               {(() => {
                 const Icon = getWalletIcon(selectedWallet.type);
                 const isLight = selectedWallet.card_style === 'stone';
@@ -283,25 +305,25 @@ export function WalletCardStack({
                   <motion.div
                     layoutId={`wallet-card-${selectedWallet.id}`}
                     transition={reduceMotion ? { duration: 0.01 } : SPRING_DECK}
-                    className={`card-finish-${selectedWallet.card_style} relative overflow-hidden rounded-[32px] p-6 ${
+                    className={`card-finish-${selectedWallet.card_style} relative overflow-hidden rounded-[32px] p-5 sm:p-6 ${
                       isLight ? 'text-[#111111]' : 'text-white'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3">
+                      <div className="flex min-w-0 flex-1 items-start gap-3">
                         <span
-                          className={`flex h-12 w-12 items-center justify-center rounded-2xl ${
+                          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl sm:h-12 sm:w-12 ${
                             isLight ? 'bg-[#111111]/8' : 'bg-white/12'
                           }`}
                         >
                           <Icon className="h-5 w-5" />
                         </span>
-                        <div>
-                          <h2 className="text-[20px] font-extrabold tracking-tight">
+                        <div className="min-w-0 flex-1">
+                          <h2 className="break-words text-[19px] font-extrabold leading-snug tracking-tight sm:text-[20px]">
                             {selectedWallet.name}
                           </h2>
                           <p
-                            className={`text-[13px] ${
+                            className={`mt-0.5 text-[13px] leading-snug ${
                               isLight ? 'text-[#6C6C68]' : 'text-white/60'
                             }`}
                           >
@@ -311,7 +333,7 @@ export function WalletCardStack({
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex shrink-0 items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => onEditWallet(selectedWallet)}
@@ -326,7 +348,7 @@ export function WalletCardStack({
                         </button>
                         <button
                           type="button"
-                          onClick={() => setSelectedId(null)}
+                          onClick={handleCloseWallet}
                           aria-label={t.common.close}
                           className={`flex h-10 w-10 items-center justify-center rounded-full transition active:scale-90 ${
                             isLight
@@ -427,14 +449,19 @@ export function WalletCardStack({
                 transition={{ delay: 0.08 }}
                 className="liquid-glass-card rounded-[28px] p-5"
               >
-                <div className="mb-3 flex items-center justify-between">
+                <div className="mb-3 flex items-center justify-between gap-2">
                   <h3 className="text-[17px] font-bold text-[#111111]">
                     {t.cards.cardTransactions}
+                    {allSelectedTransactions.length > 0 && (
+                      <span className="ml-1.5 text-[14px] font-semibold text-[#8E8E8A]">
+                        ({allSelectedTransactions.length})
+                      </span>
+                    )}
                   </h3>
                   <button
                     type="button"
                     onClick={() => void handleArchiveToggle(selectedWallet)}
-                    className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#8E8E8A] hover:text-[#111111]"
+                    className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-[#8E8E8A] hover:text-[#111111]"
                   >
                     <Archive className="h-3.5 w-3.5" />
                     {t.cards.archiveCard}
@@ -446,101 +473,119 @@ export function WalletCardStack({
                     {t.cards.noCardTransactions}
                   </p>
                 ) : (
-                  <div className="divide-y divide-[#111111]/6">
-                    {selectedTransactions.map((tx) => {
-                      const cat = tx.category_id ? catMap.get(tx.category_id) : null;
-                      const Icon = getCategoryIcon(cat?.icon);
-                      const isIncomingTransfer =
-                        tx.type === 'transfer' && tx.counterparty_wallet_id === selectedWallet.id;
-                      const isCredit =
-                        isIncomingTransfer ||
-                        ['income', 'adjustment_in', 'due_take', 'due_settle_in'].includes(tx.type);
-                      const signedAmt = isCredit
-                        ? tx.amount
-                        : -(tx.type === 'transfer' ? tx.amount + tx.fee_amount : tx.amount);
+                  <>
+                    <div className="divide-y divide-[#111111]/6">
+                      {selectedTransactions.map((tx) => {
+                        const cat = tx.category_id ? catMap.get(tx.category_id) : null;
+                        const Icon = getCategoryIcon(cat?.icon);
+                        const isIncomingTransfer =
+                          tx.type === 'transfer' && tx.counterparty_wallet_id === selectedWallet.id;
+                        const isCredit =
+                          isIncomingTransfer ||
+                          ['income', 'adjustment_in', 'due_take', 'due_settle_in'].includes(tx.type);
+                        const signedAmt = isCredit
+                          ? tx.amount
+                          : -(tx.type === 'transfer' ? tx.amount + tx.fee_amount : tx.amount);
 
-                      const title =
-                        tx.type === 'transfer'
-                          ? isIncomingTransfer
-                            ? `${t.activity.transferTag} ← ${walletMap.get(tx.wallet_id)?.name ?? ''}`
-                            : `${t.activity.transferTag} → ${walletMap.get(tx.counterparty_wallet_id || '')?.name ?? ''}`
-                          : tx.note ||
-                            (cat
-                              ? language === 'bn'
-                                ? cat.name_bn
-                                : cat.name_en
-                              : tx.type.startsWith('adjustment')
-                                ? t.activity.reconcileTag
-                                : t.activity.dueTag);
+                        const title =
+                          tx.type === 'transfer'
+                            ? isIncomingTransfer
+                              ? `${t.activity.transferTag} ← ${walletMap.get(tx.wallet_id)?.name ?? ''}`
+                              : `${t.activity.transferTag} → ${walletMap.get(tx.counterparty_wallet_id || '')?.name ?? ''}`
+                            : tx.note ||
+                              (cat
+                                ? language === 'bn'
+                                  ? cat.name_bn
+                                  : cat.name_en
+                                : tx.type.startsWith('adjustment')
+                                  ? t.activity.reconcileTag
+                                  : t.activity.dueTag);
 
-                      return (
-                        <div key={tx.id} className="flex items-center justify-between gap-3 py-3">
-                          <div className="flex min-w-0 items-center gap-3">
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EFEFE9] text-[#111111]">
-                              <Icon className="h-4 w-4" />
-                            </span>
-                            <div className="min-w-0">
-                              <p className="truncate text-[15px] font-semibold text-[#111111]">
-                                {title}
-                              </p>
-                              <p className="text-[12px] text-[#8E8E8A]">
-                                {formatShortDateTime(tx.occurred_at, language)}
-                                {tx.type === 'transfer' && !isIncomingTransfer && tx.fee_amount > 0
-                                  ? ` · ${t.activity.feeTag} ${formatMoney(tx.fee_amount)}`
-                                  : ''}
-                              </p>
+                        return (
+                          <div
+                            key={tx.id}
+                            className="tx-row-perf flex items-center justify-between gap-2.5 py-3"
+                          >
+                            <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
+                              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EFEFE9] text-[#111111]">
+                                <Icon className="h-4 w-4" />
+                              </span>
+                              <div className="min-w-0 flex-1">
+                                <p className="line-clamp-2 text-[14.5px] font-semibold leading-snug text-[#111111] sm:text-[15px]">
+                                  {title}
+                                </p>
+                                <p className="mt-0.5 whitespace-nowrap text-[11.5px] text-[#8E8E8A] sm:text-[12px]">
+                                  {formatShortDateTime(tx.occurred_at, language)}
+                                </p>
+                                {tx.type === 'transfer' && !isIncomingTransfer && tx.fee_amount > 0 && (
+                                  <p className="text-[11px] font-semibold text-[#FF4D1C]">
+                                    {t.activity.feeTag} {formatMoney(tx.fee_amount)}
+                                  </p>
+                                )}
+                              </div>
                             </div>
-                          </div>
-                          <div className="flex shrink-0 items-center gap-2">
-                            <span
-                              className={`tabular-nums text-[15px] font-bold ${
-                                isCredit ? 'text-emerald-600' : 'text-[#111111]'
-                              }`}
-                            >
-                              {hideBalances
-                                ? '৳•••'
-                                : formatMoney(signedAmt, { showPlus: true })}
-                            </span>
-                            {!tx.due_id &&
-                              (tx.type === 'expense' ||
-                                tx.type === 'income' ||
-                                tx.type === 'transfer') && (
+                            <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+                              <span
+                                className={`tabular-nums whitespace-nowrap text-[14.5px] font-bold sm:text-[15px] ${
+                                  isCredit ? 'text-emerald-600' : 'text-[#111111]'
+                                }`}
+                              >
+                                {hideBalances
+                                  ? '৳•••'
+                                  : formatMoney(signedAmt, { showPlus: true })}
+                              </span>
+                              {!tx.due_id &&
+                                (tx.type === 'expense' ||
+                                  tx.type === 'income' ||
+                                  tx.type === 'transfer') && (
+                                  <button
+                                    type="button"
+                                    onClick={() => onEditTransaction(tx)}
+                                    aria-label={t.common.edit}
+                                    className="flex h-7 w-7 items-center justify-center rounded-full text-[#8E8E8A] hover:bg-[#111111]/8 hover:text-[#111111] sm:h-8 sm:w-8"
+                                  >
+                                    <Edit3 className="h-3.5 w-3.5" />
+                                  </button>
+                                )}
+                              {!tx.due_id && (
                                 <button
                                   type="button"
-                                  onClick={() => onEditTransaction(tx)}
-                                  aria-label={t.common.edit}
-                                  className="flex h-8 w-8 items-center justify-center rounded-full text-[#8E8E8A] hover:bg-[#111111]/8 hover:text-[#111111]"
+                                  onClick={async () => {
+                                    if (!window.confirm(t.activity.deleteTxConfirm)) return;
+                                    await deleteTransaction(tx.id);
+                                    showToast(t.common.deletedToast);
+                                  }}
+                                  aria-label={t.activity.deleteTx}
+                                  className="flex h-7 w-7 items-center justify-center rounded-full text-[#8E8E8A] hover:bg-[#FF4D1C]/10 hover:text-[#FF4D1C] sm:h-8 sm:w-8"
                                 >
-                                  <Edit3 className="h-3.5 w-3.5" />
+                                  <Trash2 className="h-3.5 w-3.5" />
                                 </button>
                               )}
-                            {!tx.due_id && (
-                              <button
-                                type="button"
-                                onClick={async () => {
-                                  if (!window.confirm(t.activity.deleteTxConfirm)) return;
-                                  await deleteTransaction(tx.id);
-                                  showToast(t.common.deletedToast);
-                                }}
-                                aria-label={t.activity.deleteTx}
-                                className="flex h-8 w-8 items-center justify-center rounded-full text-[#8E8E8A] hover:bg-[#FF4D1C]/10 hover:text-[#FF4D1C]"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
-                              </button>
-                            )}
+                            </div>
                           </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+                        );
+                      })}
+                    </div>
+                    {allSelectedTransactions.length > visibleTxCount && (
+                      <button
+                        type="button"
+                        onClick={() => setVisibleTxCount((c) => c + 30)}
+                        className="mt-3 flex min-h-[42px] w-full items-center justify-center rounded-2xl bg-[#EFEFE9] text-[13.5px] font-bold text-[#111111] transition active:scale-[0.99]"
+                      >
+                        {language === 'bn'
+                          ? `আরও দেখুন (${allSelectedTransactions.length - visibleTxCount})`
+                          : `Show more (${allSelectedTransactions.length - visibleTxCount})`}
+                      </button>
+                    )}
+                  </>
                 )}
               </motion.div>
 
               {otherWallets.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => setSelectedId(null)}
-                  className="w-full pt-2 text-center"
+                  onClick={handleCloseWallet}
+                  className="w-full pt-2 pb-2 text-center"
                 >
                   <div className="mx-auto flex max-w-[340px] flex-col items-center">
                     {otherWallets.slice(0, 3).map((w, idx) => (

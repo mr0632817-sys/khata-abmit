@@ -255,7 +255,7 @@ select.khata-select::-ms-expand {
 
 /* Safe area helpers */
 .pb-dock-safe {
-  padding-bottom: calc(8rem + var(--safe-bottom));
+  padding-bottom: calc(9.5rem + var(--safe-bottom));
 }
 
 @media (min-width: 1024px) {
