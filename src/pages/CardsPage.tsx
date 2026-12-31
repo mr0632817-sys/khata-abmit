@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Edit3, Plus } from 'lucide-react';
-import { getCopy } from '@/config/i18n';
+import { getCopy, getWalletTypeLabel } from '@/config/i18n';
 import { useApp } from '@/context/AppContext';
 import { getWalletIcon } from '@/lib/icons';
 import { formatMoney, sumMoney } from '@/lib/money';
@@ -167,7 +167,7 @@ export function CardsPage({
                               {w.name}
                             </p>
                             <p className="text-[12px] text-[#7C7C78]">
-                              {t.cards.types[w.type]}
+                              {getWalletTypeLabel(w.type, language)}
                               {w.last4 ? ` ···· ${w.last4}` : ''}
                             </p>
                           </div>

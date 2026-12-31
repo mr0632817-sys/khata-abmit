@@ -279,6 +279,7 @@ export function RecurringBillsSheet({
               <SwissSelect
                 value={categoryId}
                 onChange={setCategoryId}
+                sheetTitle={t.entry.categoryLabel}
                 buttonClassName="h-[46px] rounded-2xl border border-[#111111]/12 bg-white px-3 text-[14px] font-semibold text-[#111111]"
                 options={expenseCategories.map((c) => ({
                   value: c.id,
@@ -288,6 +289,7 @@ export function RecurringBillsSheet({
               <SwissSelect
                 value={walletId}
                 onChange={setWalletId}
+                sheetTitle={t.entry.walletLabel}
                 menuAlign="right"
                 buttonClassName="h-[46px] rounded-2xl border border-[#111111]/12 bg-white px-3 text-[14px] font-semibold text-[#111111]"
                 options={activeWallets.map((w) => ({
@@ -399,6 +401,7 @@ export function RecurringBillsSheet({
                         <SwissSelect
                           value={payWalletId}
                           onChange={setPayWalletId}
+                          sheetTitle={t.entry.walletLabel}
                           menuAlign="right"
                           buttonClassName="h-[40px] rounded-xl bg-white px-2.5 text-[13px] font-semibold text-[#111111]"
                           options={activeWallets.map((w) => ({

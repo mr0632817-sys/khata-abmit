@@ -1,4 +1,5 @@
 import { APP_CONFIG } from '@/config/app';
+import { getWalletTypeLabel } from '@/config/i18n';
 import { formatShortDateTime, getDhakaParts } from '@/lib/dates';
 import { formatMoney, roundMoney, sumMoney } from '@/lib/money';
 import type {
@@ -265,7 +266,7 @@ export function buildExcelXlsxBytes(bundle: ProfileExportBundle): Uint8Array {
     ...bundle.wallets.map((w) => [
       w.name,
       bundle.workspace.name,
-      w.type,
+      getWalletTypeLabel(w.type, bundle.language || 'en'),
       w.is_archived ? 'Archived' : 'Active',
       w.opening_balance,
       w.month_in,
@@ -445,7 +446,7 @@ export function exportPdfStatement(bundle: ProfileExportBundle) {
       (w) => `
       <tr>
         <td><strong>${escapeHtml(w.name)}</strong></td>
-        <td>${escapeHtml(w.type.toUpperCase())}</td>
+        <td>${escapeHtml(getWalletTypeLabel(w.type, lang))}</td>
         <td class="num pos">+${escapeHtml(formatMoney(w.month_in))}</td>
         <td class="num neg">-${escapeHtml(formatMoney(w.month_out))}</td>
         <td class="num"><strong>${escapeHtml(formatMoney(w.current_balance))}</strong></td>

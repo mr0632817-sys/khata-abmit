@@ -1,13 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { Trash2 } from 'lucide-react';
-import { getCopy } from '@/config/i18n';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Plus, Trash2 } from 'lucide-react';
+import { BUILTIN_WALLET_TYPES, getCopy, getWalletTypeLabel } from '@/config/i18n';
 import { useApp } from '@/context/AppContext';
 import { getWalletIcon } from '@/lib/icons';
 import { roundMoney } from '@/lib/money';
 import { BottomSheet } from '@/components/ui/Primitives';
-import type { CardStyle, WalletType, WalletWithBalance } from '@/types/database';
+import type { BuiltInWalletType, CardStyle, WalletType, WalletWithBalance } from '@/types/database';
 
-const WALLET_TYPES: WalletType[] = ['cash', 'bkash', 'nagad', 'bank', 'card'];
+const WALLET_TYPES: readonly BuiltInWalletType[] = BUILTIN_WALLET_TYPES;
 const CARD_STYLES: CardStyle[] = ['obsidian', 'charcoal', 'stone', 'ember', 'slate'];
 
 export function WalletModal({
@@ -19,41 +19,77 @@ export function WalletModal({
   onClose: () => void;
   editingWallet?: WalletWithBalance | null;
 }) {
-  const { language, activeWorkspace, createWallet, updateWallet, deleteWallet, showToast } =
+  const { language, activeWorkspace, wallets, createWallet, updateWallet, deleteWallet, showToast } =
     useApp();
   const t = getCopy(language);
 
   const [name, setName] = useState('');
   const [type, setType] = useState<WalletType>('cash');
+  const [isCustomType, setIsCustomType] = useState(false);
+  const [customTypeInput, setCustomTypeInput] = useState('');
   const [cardStyle, setCardStyle] = useState<CardStyle>('obsidian');
   const [openingBalance, setOpeningBalance] = useState('0');
   const [last4, setLast4] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const savedCustomTypes = useMemo(() => {
+    const seen = new Set<string>(WALLET_TYPES);
+    const list: string[] = [];
+    for (const w of wallets) {
+      const trimmed = String(w.type || '').trim();
+      if (!trimmed) continue;
+      const lower = trimmed.toLowerCase();
+      if (!seen.has(lower)) {
+        seen.add(lower);
+        list.push(trimmed);
+      }
+    }
+    return list;
+  }, [wallets]);
+
   useEffect(() => {
     if (!open) return;
     setErrorMsg(null);
     if (editingWallet) {
+      const rawType = String(editingWallet.type || 'cash').trim();
+      const lowerType = rawType.toLowerCase();
+      const isBuiltIn = (WALLET_TYPES as readonly string[]).includes(lowerType);
       setName(editingWallet.name);
-      setType(editingWallet.type);
+      setType(isBuiltIn ? (lowerType as BuiltInWalletType) : rawType);
+      setIsCustomType(!isBuiltIn);
+      setCustomTypeInput(isBuiltIn ? '' : rawType);
       setCardStyle(editingWallet.card_style);
       setOpeningBalance(String(editingWallet.opening_balance));
       setLast4(editingWallet.last4 || '');
     } else {
       setName('');
       setType('cash');
+      setIsCustomType(false);
+      setCustomTypeInput('');
       setCardStyle('obsidian');
       setOpeningBalance('0');
       setLast4('');
     }
   }, [open, editingWallet]);
 
+  const effectiveType = useMemo(() => {
+    if (!isCustomType) return String(type || 'cash').trim();
+    const trimmed = customTypeInput.trim();
+    if (!trimmed) return '';
+    const lower = trimmed.toLowerCase();
+    return (WALLET_TYPES as readonly string[]).includes(lower) ? lower : trimmed.slice(0, 40);
+  }, [isCustomType, customTypeInput, type]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
     if (!name.trim()) {
       setErrorMsg(language === 'bn' ? 'ওয়ালেটের নাম লিখুন।' : 'Enter a wallet name.');
+      return;
+    }
+    if (!effectiveType) {
+      setErrorMsg(t.cards.customTypeRequired);
       return;
     }
     const parsedBal = Number(openingBalance);
@@ -64,7 +100,7 @@ export function WalletModal({
       if (editingWallet) {
         await updateWallet(editingWallet.id, {
           name: name.trim(),
-          type,
+          type: effectiveType,
           card_style: cardStyle,
           opening_balance: safeBal,
           last4: last4.trim() || null,
@@ -73,7 +109,7 @@ export function WalletModal({
       } else {
         await createWallet({
           name: name.trim(),
-          type,
+          type: effectiveType,
           card_style: cardStyle,
           opening_balance: safeBal,
           last4: last4.trim() || undefined,
@@ -103,7 +139,8 @@ export function WalletModal({
     }
   };
 
-  const PreviewIcon = getWalletIcon(type);
+  const previewType = effectiveType || (isCustomType ? t.cards.customTypeBtn : 'cash');
+  const PreviewIcon = getWalletIcon(previewType);
   const isLightCard = cardStyle === 'stone';
 
   return (
@@ -140,7 +177,7 @@ export function WalletModal({
         </div>
         <div className="flex items-end justify-between">
           <span className={`text-[13px] ${isLightCard ? 'text-[#6C6C68]' : 'text-white/60'}`}>
-            {t.cards.types[type]} {last4 ? `···· ${last4.slice(-4)}` : ''}
+            {getWalletTypeLabel(previewType, language)} {last4 ? `···· ${last4.slice(-4)}` : ''}
           </span>
           <div className="flex -space-x-1.5">
             <span className="h-4 w-4 rounded-[4px] bg-[#FF4D1C]" />
@@ -172,12 +209,15 @@ export function WalletModal({
           <div className="flex flex-wrap gap-2">
             {WALLET_TYPES.map((wt) => {
               const Icon = getWalletIcon(wt);
-              const active = type === wt;
+              const active = !isCustomType && type === wt;
               return (
                 <button
                   key={wt}
                   type="button"
-                  onClick={() => setType(wt)}
+                  onClick={() => {
+                    setIsCustomType(false);
+                    setType(wt);
+                  }}
                   className={`inline-flex min-h-[42px] items-center gap-2 rounded-2xl px-3.5 text-[14px] font-semibold transition active:scale-95 ${
                     active ? 'bg-[#111111] text-white' : 'bg-[#EFEFE9] text-[#2C2C2A]'
                   }`}
@@ -187,7 +227,77 @@ export function WalletModal({
                 </button>
               );
             })}
+
+            {savedCustomTypes.map((ct) => {
+              const Icon = getWalletIcon(ct);
+              const active = !isCustomType && type.toLowerCase() === ct.toLowerCase();
+              return (
+                <button
+                  key={`saved-${ct}`}
+                  type="button"
+                  onClick={() => {
+                    setIsCustomType(false);
+                    setType(ct);
+                  }}
+                  className={`inline-flex min-h-[42px] items-center gap-2 rounded-2xl px-3.5 text-[14px] font-semibold transition active:scale-95 ${
+                    active ? 'bg-[#111111] text-white' : 'bg-[#EFEFE9] text-[#2C2C2A]'
+                  }`}
+                >
+                  <Icon className={`h-4 w-4 ${active ? 'text-[#FF4D1C]' : 'text-[#6C6C68]'}`} />
+                  {ct}
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              onClick={() => setIsCustomType(true)}
+              className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-2xl px-3.5 text-[14px] font-semibold transition active:scale-95 ${
+                isCustomType
+                  ? 'bg-[#111111] text-white'
+                  : 'border border-dashed border-[#111111]/25 bg-white text-[#111111] hover:border-[#FF4D1C]/60'
+              }`}
+            >
+              <Plus className="h-4 w-4 text-[#FF4D1C]" />
+              {t.cards.customTypeBtn}
+            </button>
           </div>
+
+          {isCustomType && (
+            <div className="mt-2.5 space-y-2.5 rounded-2xl border border-[#111111]/10 bg-[#EFEFE9]/75 p-3.5">
+              <label className="block text-[12.5px] font-bold text-[#555552]">
+                {t.cards.customTypeLabel}
+              </label>
+              <input
+                type="text"
+                maxLength={40}
+                value={customTypeInput}
+                onChange={(e) => setCustomTypeInput(e.target.value)}
+                placeholder={t.cards.customTypePlaceholder}
+                autoFocus
+                className="min-h-[46px] w-full rounded-xl border border-[#111111]/12 bg-white px-3.5 text-[15px] font-semibold text-[#111111] outline-none focus:border-[#111111]"
+              />
+              <div className="flex flex-wrap gap-1.5">
+                {t.cards.customTypeSuggestions.map((sug) => {
+                  const chosen = customTypeInput.trim().toLowerCase() === sug.toLowerCase();
+                  return (
+                    <button
+                      key={sug}
+                      type="button"
+                      onClick={() => setCustomTypeInput(sug)}
+                      className={`min-h-[32px] rounded-full px-3 text-[12.5px] font-semibold transition active:scale-95 ${
+                        chosen
+                          ? 'bg-[#FF4D1C] text-white'
+                          : 'bg-white text-[#4E4E4A] hover:bg-[#111111]/6 hover:text-[#111111]'
+                      }`}
+                    >
+                      {sug}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-2 gap-3">

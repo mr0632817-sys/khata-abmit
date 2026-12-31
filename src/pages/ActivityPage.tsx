@@ -693,6 +693,7 @@ export function ActivityPage({
             <SwissSelect
               value={selectedWalletId}
               onChange={setSelectedWalletId}
+              sheetTitle={t.activity.filterAllWallets}
               className="sm:w-[185px] sm:shrink-0"
               menuAlign="right"
               buttonClassName="liquid-glass-card h-[46px] rounded-2xl px-3.5 text-[14px] font-semibold text-[#111111]"

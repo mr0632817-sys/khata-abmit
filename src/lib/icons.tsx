@@ -85,7 +85,8 @@ export function getCategoryIcon(name: string | null | undefined): LucideIcon {
 }
 
 export function getWalletIcon(type: WalletType): LucideIcon {
-  switch (type) {
+  const normalized = String(type || '').trim().toLowerCase();
+  switch (normalized) {
     case 'cash':
       return Banknote;
     case 'bkash':
@@ -96,6 +97,15 @@ export function getWalletIcon(type: WalletType): LucideIcon {
     case 'card':
       return CreditCard;
     default:
+      if (/cash|ক্যাশ|হাতে/.test(normalized)) return Banknote;
+      if (/bkash|nagad|rocket|upay|cellfin|tap|mcash|surecash|mfs|রকেট|উপায়|উপায়|বিকাশ|নগদ|মোবাইল/.test(normalized)) {
+        return Smartphone;
+      }
+      if (/bank|dps|fdr|saving|সঞ্চয়|সঞ্চয়|ব্যাংক|ডিপিএস/.test(normalized)) return Building2;
+      if (/card|visa|master|amex|credit|debit|কার্ড/.test(normalized)) return CreditCard;
+      if (/rent|home|house|flat|ভাড়া|ভাড়া|বাসা|বাড়ি|বাড়ি/.test(normalized)) return Home;
+      if (/business|shop|office|freelance|salary|ব্যবসা|অফিস|বেতন/.test(normalized)) return Briefcase;
+      if (/vault|fund|reserve|emergency|সেভিংস|ফান্ড/.test(normalized)) return Shield;
       return Wallet;
   }
 }

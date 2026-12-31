@@ -1,6 +1,7 @@
 export type Language = 'en' | 'bn';
 export type WorkspaceKind = 'personal' | 'business' | 'office' | 'other';
-export type WalletType = 'cash' | 'bkash' | 'nagad' | 'bank' | 'card';
+export type BuiltInWalletType = 'cash' | 'bkash' | 'nagad' | 'bank' | 'card';
+export type WalletType = BuiltInWalletType | (string & {});
 export type CardStyle = 'obsidian' | 'charcoal' | 'stone' | 'ember' | 'slate';
 export type CategoryType = 'expense' | 'income';
 export type DueDirection = 'pabo' | 'dibo';

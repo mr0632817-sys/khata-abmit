@@ -139,7 +139,7 @@ export const COPY = {
       headingBottom: 'deck',
       subtitle: 'Tap any card to expand balance, monthly flow & instant actions.',
       addNewCard: 'Add New Card',
-      addNewCardSub: 'Cash, bKash, Nagad, Bank or Card',
+      addNewCardSub: 'Cash, bKash, Nagad, Bank, Card or custom type',
       monthIn: 'This month in',
       monthOut: 'This month out',
       cardTransactions: 'Card activity',
@@ -154,6 +154,11 @@ export const COPY = {
       walletName: 'Wallet Name',
       walletNamePlaceholder: 'e.g. My bKash, Business Cash, City Bank',
       walletType: 'Wallet Type',
+      customTypeBtn: 'Custom',
+      customTypeLabel: 'Custom Wallet Type',
+      customTypePlaceholder: 'e.g. Rocket, Upay, Savings, Rental, Payoneer...',
+      customTypeRequired: 'Enter a custom wallet type.',
+      customTypeSuggestions: ['Rocket', 'Upay', 'Savings', 'Rental', 'Business', 'DPS / FDR'] as const,
       openingBalance: 'Opening Balance (৳)',
       last4: 'Last 4 digits (Optional)',
       cardFinish: 'Card Surface',
@@ -591,7 +596,7 @@ export const COPY = {
       headingBottom: 'কার্ড',
       subtitle: 'যেকোনো কার্ডে চাপ দিলে বড় হয়ে ব্যালেন্স, মাসের জমা-খরচ ও হিসাব দেখাবে।',
       addNewCard: 'নতুন কার্ড যোগ করুন',
-      addNewCardSub: 'ক্যাশ, বিকাশ, নগদ, ব্যাংক বা কার্ড',
+      addNewCardSub: 'ক্যাশ, বিকাশ, নগদ, ব্যাংক, কার্ড বা নিজের মতো ধরন',
       monthIn: 'এই মাসে এসেছে',
       monthOut: 'এই মাসে গেছে',
       cardTransactions: 'এই কার্ডের হিসাব',
@@ -606,6 +611,11 @@ export const COPY = {
       walletName: 'ওয়ালেটের নাম',
       walletNamePlaceholder: 'যেমন: আমার বিকাশ, ব্যবসার ক্যাশ, ব্যাংক',
       walletType: 'ওয়ালেটের ধরন',
+      customTypeBtn: 'কাস্টম',
+      customTypeLabel: 'নিজের ওয়ালেটের ধরন লিখুন',
+      customTypePlaceholder: 'যেমন: রকেট, উপায়, সঞ্চয়, ভাড়া, ব্যবসা, পেওনিয়ার...',
+      customTypeRequired: 'ওয়ালেটের ধরনটি লিখুন।',
+      customTypeSuggestions: ['রকেট', 'উপায়', 'সঞ্চয়', 'ভাড়া', 'ব্যবসা', 'ডিপিএস'] as const,
       openingBalance: 'শুরুর ব্যালেন্স (৳)',
       last4: 'শেষ ৪ সংখ্যা (ইচ্ছা হলে)',
       cardFinish: 'কার্ডের রঙ ও ডিজাইন',
@@ -910,4 +920,16 @@ export type HelpKey = keyof typeof COPY.en.help;
 
 export function getCopy(lang: Language) {
   return COPY[lang];
+}
+
+export const BUILTIN_WALLET_TYPES = ['cash', 'bkash', 'nagad', 'bank', 'card'] as const;
+
+export function getWalletTypeLabel(type: string, lang: Language): string {
+  const copy = getCopy(lang);
+  const map = copy.cards.types as Record<string, string>;
+  const trimmed = String(type || '').trim();
+  if (!trimmed) return copy.cards.types.cash;
+  const normalized = trimmed.toLowerCase();
+  if (normalized in map) return map[normalized];
+  return trimmed;
 }

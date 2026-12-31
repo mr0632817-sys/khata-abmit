@@ -13,7 +13,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { getCopy } from '@/config/i18n';
+import { getCopy, getWalletTypeLabel } from '@/config/i18n';
 import { useApp } from '@/context/AppContext';
 import { formatShortDateTime } from '@/lib/dates';
 import { getCategoryIcon, getWalletIcon } from '@/lib/icons';
@@ -155,7 +155,7 @@ export function WalletCardStack({
                                     isLight ? 'text-[#6C6C68]' : 'text-white/55'
                                   }`}
                                 >
-                                  {t.cards.types[wallet.type]}
+                                  {getWalletTypeLabel(wallet.type, language)}
                                 </span>
                               </div>
                             </div>
@@ -179,7 +179,7 @@ export function WalletCardStack({
                                 isLight ? 'text-[#6C6C68]' : 'text-white/55'
                               }`}
                             >
-                              {wallet.last4 ? `···· ${wallet.last4}` : t.cards.types[wallet.type]}
+                              {wallet.last4 ? `···· ${wallet.last4}` : getWalletTypeLabel(wallet.type, language)}
                             </p>
                             <div className="flex items-center gap-3 text-[12px] font-semibold">
                               <span className="text-emerald-500">
@@ -305,7 +305,7 @@ export function WalletCardStack({
                               isLight ? 'text-[#6C6C68]' : 'text-white/60'
                             }`}
                           >
-                            {activeWorkspace.name} · {t.cards.types[selectedWallet.type]}
+                            {activeWorkspace.name} · {getWalletTypeLabel(selectedWallet.type, language)}
                             {selectedWallet.last4 ? ` ···· ${selectedWallet.last4}` : ''}
                           </p>
                         </div>

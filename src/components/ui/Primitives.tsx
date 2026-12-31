@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, ChevronDown, HelpCircle, X } from 'lucide-react';
 import { splitMoneyParts } from '@/lib/money';
@@ -242,6 +243,17 @@ export function InlineHint({ children }: { children: React.ReactNode }) {
   );
 }
 
+interface PopoverPosition {
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+  minWidth: number;
+  maxWidth: number;
+  maxHeight: number;
+  opensUp: boolean;
+}
+
 export function SwissSelect({
   value,
   onChange,
@@ -249,6 +261,7 @@ export function SwissSelect({
   className = '',
   buttonClassName = '',
   menuAlign = 'left',
+  sheetTitle,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -256,33 +269,256 @@ export function SwissSelect({
   className?: string;
   buttonClassName?: string;
   menuAlign?: 'left' | 'right';
+  sheetTitle?: string;
 }) {
   const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 640
+  );
+  const [popoverPos, setPopoverPos] = useState<PopoverPosition>({
+    top: 0,
+    left: 12,
+    minWidth: 196,
+    maxWidth: 320,
+    maxHeight: 260,
+    opensUp: false,
+  });
+
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  const updatePosition = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    if (vw < 640) {
+      setIsMobile(true);
+      return;
+    }
+    setIsMobile(false);
+    const trigger = triggerRef.current;
+    if (!trigger) return;
+
+    const rect = trigger.getBoundingClientRect();
+    // Reserve clearance above the floating bottom dock on sm–md tablets (<1024px)
+    const bottomSafe = vw < 1024 ? 104 : 16;
+    const topSafe = 16;
+    const gap = 6;
+    const spaceBelow = vh - rect.bottom - bottomSafe - gap;
+    const spaceAbove = rect.top - topSafe - gap;
+    const estimatedHeight = Math.min(280, options.length * 42 + 16);
+    const opensUp = spaceBelow < Math.min(estimatedHeight, 180) && spaceAbove > spaceBelow;
+    const maxHeight = Math.max(120, Math.min(280, opensUp ? spaceAbove : spaceBelow));
+    const maxWidth = Math.max(200, Math.min(360, vw - 24));
+    const minWidth = Math.min(maxWidth, Math.max(rect.width, 196));
+
+    if (menuAlign === 'right') {
+      const rawRight = vw - rect.right;
+      const maxAllowedRight = Math.max(12, vw - minWidth - 12);
+      const right = Math.max(12, Math.min(rawRight, maxAllowedRight));
+      setPopoverPos({
+        top: opensUp ? undefined : rect.bottom + gap,
+        bottom: opensUp ? vh - rect.top + gap : undefined,
+        right,
+        minWidth,
+        maxWidth,
+        maxHeight,
+        opensUp,
+      });
+    } else {
+      const left = Math.max(12, Math.min(rect.left, vw - minWidth - 12));
+      setPopoverPos({
+        top: opensUp ? undefined : rect.bottom + gap,
+        bottom: opensUp ? vh - rect.top + gap : undefined,
+        left,
+        minWidth,
+        maxWidth,
+        maxHeight,
+        opensUp,
+      });
+    }
+  }, [menuAlign, options.length]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    updatePosition();
+  }, [open, updatePosition]);
 
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
+      if (isMobile) return;
+      const target = e.target as Node;
+      if (
+        triggerRef.current &&
+        !triggerRef.current.contains(target) &&
+        menuRef.current &&
+        !menuRef.current.contains(target)
+      ) {
         setOpen(false);
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setOpen(false);
+      }
+    };
+    const onReposition = (e: Event) => {
+      if (menuRef.current && e.target instanceof Node && menuRef.current.contains(e.target)) {
+        return;
+      }
+      updatePosition();
     };
     document.addEventListener('mousedown', onPointerDown);
-    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKeyDown, true);
+    window.addEventListener('resize', onReposition);
+    window.addEventListener('scroll', onReposition, true);
     return () => {
       document.removeEventListener('mousedown', onPointerDown);
-      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keydown', onKeyDown, true);
+      window.removeEventListener('resize', onReposition);
+      window.removeEventListener('scroll', onReposition, true);
     };
-  }, [open]);
+  }, [open, isMobile, updatePosition]);
 
   const selected = options.find((o) => o.value === value) ?? options[0];
 
+  const portalContent =
+    typeof document !== 'undefined'
+      ? createPortal(
+          <AnimatePresence>
+            {open &&
+              (isMobile ? (
+                <motion.div
+                  key="swiss-select-mobile-sheet"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.16 }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setOpen(false);
+                  }}
+                  className="fixed inset-0 z-[120] flex items-end justify-center bg-black/45 backdrop-blur-[4px]"
+                >
+                  <motion.div
+                    ref={menuRef}
+                    role="listbox"
+                    aria-label={sheetTitle || selected?.label || 'Options'}
+                    initial={{ y: '100%' }}
+                    animate={{ y: 0 }}
+                    exit={{ y: '100%' }}
+                    transition={{ type: 'spring', stiffness: 420, damping: 36, mass: 0.85 }}
+                    onClick={(e) => e.stopPropagation()}
+                    style={{ paddingBottom: 'max(1.25rem, var(--safe-bottom))' }}
+                    className="flex max-h-[75dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[30px] border-t border-[#111111]/10 bg-white shadow-[0_-18px_48px_-12px_rgba(0,0,0,0.28)]"
+                  >
+                    <div className="flex flex-col items-center pt-2.5 pb-1">
+                      <div className="h-1.5 w-11 rounded-full bg-[#111111]/15" />
+                    </div>
+                    <div className="flex items-center justify-between gap-3 border-b border-[#111111]/8 px-5 pt-2 pb-3">
+                      <span className="truncate text-[16px] font-extrabold text-[#111111]">
+                        {sheetTitle || selected?.label || ''}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setOpen(false);
+                        }}
+                        aria-label="Close"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EFEFE9] text-[#111111] transition active:scale-95"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <div className="flex-1 space-y-1 overflow-y-auto overscroll-contain p-3">
+                      {options.map((opt) => {
+                        const active = opt.value === value;
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            role="option"
+                            aria-selected={active}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onChange(opt.value);
+                              setOpen(false);
+                            }}
+                            className={`flex min-h-[48px] w-full items-center justify-between gap-3 rounded-2xl px-4 py-2.5 text-left text-[15px] font-semibold transition active:scale-[0.99] ${
+                              active
+                                ? 'bg-[#111111] text-white shadow-sm'
+                                : 'text-[#111111] hover:bg-[#EFEFE9]'
+                            }`}
+                          >
+                            <span className="min-w-0 flex-1 truncate">{opt.label}</span>
+                            {active && <Check className="h-4 w-4 shrink-0 text-[#FF4D1C]" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </motion.div>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="swiss-select-desktop-popover"
+                  ref={menuRef}
+                  role="listbox"
+                  aria-label={sheetTitle || selected?.label || 'Options'}
+                  initial={{ opacity: 0, y: popoverPos.opensUp ? 6 : -6, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: popoverPos.opensUp ? 4 : -4, scale: 0.98 }}
+                  transition={{ duration: 0.14 }}
+                  onClick={(e) => e.stopPropagation()}
+                  style={{
+                    position: 'fixed',
+                    top: popoverPos.top,
+                    bottom: popoverPos.bottom,
+                    left: popoverPos.left,
+                    right: popoverPos.right,
+                    minWidth: popoverPos.minWidth,
+                    maxWidth: popoverPos.maxWidth,
+                    maxHeight: popoverPos.maxHeight,
+                  }}
+                  className="z-[120] overflow-y-auto overscroll-contain rounded-2xl border border-[#111111]/12 bg-white p-1.5 shadow-[0_20px_50px_-12px_rgba(17,17,17,0.28)]"
+                >
+                  {options.map((opt) => {
+                    const active = opt.value === value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        role="option"
+                        aria-selected={active}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onChange(opt.value);
+                          setOpen(false);
+                        }}
+                        className={`flex min-h-[40px] w-full items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-left text-[13.5px] font-semibold transition ${
+                          active
+                            ? 'bg-[#111111] text-white'
+                            : 'text-[#2C2C2A] hover:bg-[#EFEFE9]'
+                        }`}
+                      >
+                        <span className="min-w-0 flex-1 truncate">{opt.label}</span>
+                        {active && <Check className="h-3.5 w-3.5 shrink-0 text-[#FF4D1C]" />}
+                      </button>
+                    );
+                  })}
+                </motion.div>
+              ))}
+          </AnimatePresence>,
+          document.body
+        )
+      : null;
+
   return (
-    <div ref={rootRef} className={`relative ${className}`}>
+    <div className={`relative ${className}`}>
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
@@ -296,45 +532,7 @@ export function SwissSelect({
           }`}
         />
       </button>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            role="listbox"
-            initial={{ opacity: 0, y: -4, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, scale: 0.98 }}
-            transition={{ duration: 0.14 }}
-            className={`liquid-glass-card absolute z-50 mt-1.5 max-h-60 min-w-full overflow-y-auto rounded-2xl border border-[#111111]/10 bg-white/95 p-1.5 shadow-xl ${
-              menuAlign === 'right' ? 'right-0' : 'left-0'
-            }`}
-          >
-            {options.map((opt) => {
-              const active = opt.value === value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  role="option"
-                  aria-selected={active}
-                  onClick={() => {
-                    onChange(opt.value);
-                    setOpen(false);
-                  }}
-                  className={`flex min-h-[38px] w-full items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-left text-[13.5px] font-semibold transition ${
-                    active
-                      ? 'bg-[#111111] text-white'
-                      : 'text-[#2C2C2A] hover:bg-[#EFEFE9]'
-                  }`}
-                >
-                  <span className="min-w-0 flex-1 truncate">{opt.label}</span>
-                  {active && <Check className="h-3.5 w-3.5 shrink-0 text-[#FF4D1C]" />}
-                </button>
-              );
-            })}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {portalContent}
     </div>
   );
 }

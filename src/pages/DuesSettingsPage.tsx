@@ -1160,6 +1160,7 @@ export function DuesSettingsPage({
               <SwissSelect
                 value={settleWalletId}
                 onChange={setSettleWalletId}
+                sheetTitle={t.dues.settleWallet}
                 buttonClassName="h-[50px] rounded-2xl border border-[#111111]/12 bg-white px-4 text-[15px] font-semibold text-[#111111]"
                 options={activeWallets.map((w) => ({
                   value: w.id,

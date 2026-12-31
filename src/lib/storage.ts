@@ -475,9 +475,7 @@ export function parseOfflineBackupJson(rawText: string): {
       id: String(w.id || makeId()),
       workspace_id: safeWs(w.workspace_id),
       name: String(w.name || 'Wallet'),
-      type: (['cash', 'bkash', 'nagad', 'bank', 'card'].includes(String(w.type))
-        ? w.type
-        : 'cash') as WalletType,
+      type: (String(w.type || '').trim().slice(0, 40) || 'cash') as WalletType,
       card_style: (['obsidian', 'charcoal', 'stone', 'ember', 'slate'].includes(String(w.card_style))
         ? w.card_style
         : 'obsidian') as CardStyle,
